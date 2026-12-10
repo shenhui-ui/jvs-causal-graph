@@ -130,7 +130,7 @@ class JVSSettings(BaseSettings):
         "evolve",
         "resolve",
     )
-    qa_reverse_types: tuple[str, ...] = ("cause", "trigger")
+    qa_reverse_types: tuple[str, ...] = ("cause", "trigger", "supersede")
     include_temporal_neighbors: bool = False
     neighbor_days: int = Field(default=12, ge=1, le=365)
     prioritize_direct_edges: bool = False
@@ -138,6 +138,22 @@ class JVSSettings(BaseSettings):
     prompt_origin_guidance: bool = True
     prompt_cause_guidance: bool = False
     prompt_evidence_first: bool = False
+
+    # v2.0.1 行为冻结开关与 v2.1 检索 / 原文切片回表配置
+    v201_compat: bool = False
+    fts_max_terms: int = Field(default=64, ge=8, le=256)
+    default_year: int | None = Field(default=2026, ge=1970, le=2100)
+    lexical_full_scan_limit: int = Field(default=500, ge=0, le=100000)
+    min_bigram: int = Field(default=6, ge=1, le=20)
+    lexical_relaxed_gate: bool = False
+    enable_chunk_injection: bool = True
+    enable_chunk_retrieval: bool = True
+    chunk_top_k: int = Field(default=4, ge=0, le=20)
+    chunk_max_chars: int = Field(default=420, ge=80, le=4000)
+    chunk_privacy_filter: bool = True
+    # 阶段 1C / 1D 独立消融开关（当 v201_compat=True 时自动冻结关闭）
+    enable_state_resolution: bool = True
+    enable_intent_routing: bool = True
 
     # Privacy gate settings (fail-closed)
     privacy_enabled: bool = True
@@ -241,8 +257,14 @@ class JVSSettings(BaseSettings):
             timeout_s=self.llm_timeout_s,
         )
 
+    @property
+    def effective_qa_reverse_types(self) -> tuple[str, ...]:
+        """返回 QA 反向遍历实际生效的边类型（v201_compat=True 时冻结为旧版集合）。"""
+        return ("cause", "trigger") if self.v201_compat else self.qa_reverse_types
+
     def safe_summary(self) -> dict[str, Any]:
         """Return non-sensitive settings snapshot for run-meta and diagnostics."""
+        compat = self.v201_compat
         return {
             "db_path": str(self.db_path),
             "llm_provider": self.llm_provider,
@@ -258,8 +280,21 @@ class JVSSettings(BaseSettings):
             "anchor_k": self.anchor_k,
             "max_hops": self.max_hops,
             "reverse_enabled": self.reverse_enabled,
-            "qa_reverse_types": list(self.qa_reverse_types),
+            "qa_reverse_types": list(self.effective_qa_reverse_types),
             "include_temporal_neighbors": self.include_temporal_neighbors,
+            "v201_compat": compat,
+            "fts_max_terms": self.fts_max_terms,
+            "default_year": self.default_year,
+            "lexical_full_scan_limit": self.lexical_full_scan_limit,
+            "min_bigram": self.min_bigram,
+            "lexical_relaxed_gate": False if compat else self.lexical_relaxed_gate,
+            "enable_chunk_injection": False if compat else self.enable_chunk_injection,
+            "enable_chunk_retrieval": False if compat else self.enable_chunk_retrieval,
+            "chunk_top_k": self.chunk_top_k,
+            "chunk_max_chars": self.chunk_max_chars,
+            "chunk_privacy_filter": self.chunk_privacy_filter,
+            "enable_state_resolution": False if compat else self.enable_state_resolution,
+            "enable_intent_routing": False if compat else self.enable_intent_routing,
             "privacy_enabled": self.privacy_enabled,
             "privacy_require_names": self.privacy_require_names,
         }

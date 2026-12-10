@@ -46,6 +46,65 @@ class DegradationClass(StrEnum):
     WEAK_ONLY = "weak_only"
 
 
+class StateStatus(StrEnum):
+    """时序状态覆盖消歧后的事件有效状态。"""
+
+    ACTIVE = "active"
+    SUPERSEDED = "superseded"
+    CONFLICT_UNRESOLVED = "conflict_unresolved"
+    PARALLEL_REF = "parallel_ref"
+
+
+class QuestionIntent(StrEnum):
+    """基于纯问句语言学特征识别的意图类别（零 Question.type 标签泄漏）。"""
+
+    CAUSAL_UPDATE = "causal_update"
+    CORRECTION = "correction"
+    TEMPORAL_STATE = "temporal_state"
+    FACT_LOOKUP = "fact_lookup"
+    EVIDENCE_LOCATE = "evidence_locate"
+
+
+class IncrementalRelation(StrEnum):
+    """增量记忆写入时新事件与存量图谱事件的演化关系类别。"""
+
+    NEW = "new"
+    DUPLICATE = "duplicate"
+    SUPERSEDE = "supersede"
+    RESOLVE = "resolve"
+    EVOLVE = "evolve"
+
+
+class AgentActionType(StrEnum):
+    """Agentic 多步因果探查状态循环的动作类型。"""
+
+    INITIAL_SEARCH = "initial_search"
+    REWRITE_QUERY = "rewrite_query"
+    EXPAND_TIMELINE = "expand_timeline"
+    VERIFY_EVIDENCE = "verify_evidence"
+    FALLBACK_M1_11 = "fallback_m1_11"
+
+
+class StateResolution(BaseModel):
+    """单个事件在时序状态覆盖消歧真值表下的结构化裁决结果。"""
+
+    event_id: str
+    status: StateStatus
+    effective_ts: str = "unknown"
+    superseded_by: str | None = None
+    supersedes: list[str] = Field(default_factory=list)
+    basis: Literal[
+        "explicit_edge",
+        "value_chain",
+        "temporal_override",
+        "same_day_order",
+        "conflict",
+        "unknown_ref",
+        "standalone",
+    ] = "standalone"
+    note: str = ""
+
+
 class Event(BaseModel):
     """Atomic temporal event node in the causal graph."""
 
@@ -97,6 +156,23 @@ class EvidenceDoc(BaseModel):
     path: str | None = None
     content: str | None = None
     ingested_at: str | None = None
+
+
+class SourceChunk(BaseModel):
+    """按 source_hash 与原文字符区间锚定的高内聚原文切片。"""
+
+    model_config = ConfigDict(extra="ignore")
+
+    chunk_id: str
+    source_hash: str
+    chunk_index: int = 0
+    ts: str = "unknown"
+    corpus: str | None = None
+    path: str | None = None
+    content: str
+    char_start: int = 0
+    char_end: int = 0
+    score: float = 0.0
 
 
 class TraversalConfig(BaseModel):
@@ -219,6 +295,7 @@ class RetrievalHit(BaseModel):
     fts_rank: int | None = None
     vec_rank: int | None = None
     lexical_rank: int | None = None
+    chunk_rank: int | None = None
     date_distance_days: int | None = None
 
 
@@ -284,6 +361,67 @@ class Question(BaseModel):
     gold_answer: GoldAnswer = Field(default_factory=GoldAnswer)
 
 
+class AgentStepTrace(BaseModel):
+    """Agentic 多步因果探查的单步可观测执行轨迹。"""
+
+    step: int = Field(ge=1)
+    action: AgentActionType
+    query: str = ""
+    detail: str = ""
+    anchors_found: int = 0
+    edges_found: int = 0
+    chunks_found: int = 0
+    degradation_class: DegradationClass = DegradationClass.NO_CHAIN
+    evidence_sufficient: bool = False
+
+
+class QueryRewriteBatch(BaseModel):
+    """LLM 结构化 Query 改写与聚焦主体输出模型。"""
+
+    rewritten_queries: list[str] = Field(default_factory=list)
+    focus_subjects: list[str] = Field(default_factory=list)
+    rationale: str = ""
+
+
+class ConflictAlert(BaseModel):
+    """增量事件合并时检测到的状态覆盖或同日冲突告警。"""
+
+    existing_event_id: str
+    incoming_event_id: str
+    relation: IncrementalRelation
+    severity: Literal["info", "warning", "conflict"] = "warning"
+    message: str
+    existing_value: str | None = None
+    incoming_value: str | None = None
+
+
+class EventEvolutionAssessment(BaseModel):
+    """单条增量事件相对存量候选集合的纯领域演化判定结果。"""
+
+    relation: IncrementalRelation
+    matched_event_id: str | None = None
+    enrich_reason_for: str | None = None
+    inferred_edges: list[CausalEdge] = Field(default_factory=list)
+    conflicts: list[ConflictAlert] = Field(default_factory=list)
+    note: str = ""
+
+
+class IncrementalMergeResult(BaseModel):
+    """多轮会话增量记忆合并的结构化结果摘要。"""
+
+    source_hash: str | None = None
+    total_incoming: int = 0
+    inserted_events: list[str] = Field(default_factory=list)
+    duplicate_events: list[str] = Field(default_factory=list)
+    enriched_reasons: list[str] = Field(default_factory=list)
+    inferred_edges: list[CausalEdge] = Field(default_factory=list)
+    edge_stats: dict[str, int] = Field(default_factory=dict)
+    conflicts: list[ConflictAlert] = Field(default_factory=list)
+    evidence_docs_inserted: int = 0
+    chunks_inserted: int = 0
+    candidate_pool_checked: int = 0
+
+
 class QAAnswer(BaseModel):
     qid: str
     question: str
@@ -295,6 +433,7 @@ class QAAnswer(BaseModel):
     pipeline_ok: bool = True
     prompt_sha256: str = ""
     trace: str = ""
+    agent_steps: list[AgentStepTrace] = Field(default_factory=list)
 
 
 class PreparedQA(BaseModel):
@@ -306,6 +445,11 @@ class PreparedQA(BaseModel):
     chain: list[TraversedEdge] = Field(default_factory=list)
     degradation: DegradationAssessment | None = None
     neighbors: list[tuple[int, Event]] = Field(default_factory=list)
+    source_chunks: list[SourceChunk] = Field(default_factory=list)
+    filtered_chunks_count: int = 0
+    state_resolutions: list[StateResolution] = Field(default_factory=list)
+    question_intent: QuestionIntent | None = None
+    causal_evidence_sufficient: bool | None = None
 
 
 class RunMeta(BaseModel):

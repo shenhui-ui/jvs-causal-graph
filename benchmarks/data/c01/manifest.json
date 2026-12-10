@@ -1,0 +1,541 @@
+{
+  "schema": "jvs-benchmark-dataset/1",
+  "dataset": "c01",
+  "role": "dev_regression",
+  "description": "C01 脱敏虚构对话开发回归集（支付网关 v2 场景，24 篇语料 / 40 题 / 69 事件 / 20 边）",
+  "counts": {
+    "corpus_files": 24,
+    "questions": 40,
+    "events": 69,
+    "edges": 20,
+    "unique_event_source_hashes": 19,
+    "single_file_source_hashes": 16,
+    "batch_source_hashes": 3,
+    "question_types": {
+      "事实": 16,
+      "因果更新": 12,
+      "时间衰减": 8,
+      "纠错": 4
+    }
+  },
+  "artifacts": {
+    "events": {
+      "path": "events.jsonl",
+      "records": 69,
+      "bytes": 23196,
+      "sha256": "b82b760cefaeab0aeaeb55ab8b7bd134d59f35a80d05fffcab4680aa13f1848f"
+    },
+    "edges": {
+      "path": "edges.jsonl",
+      "records": 20,
+      "bytes": 9552,
+      "sha256": "a622e698dfdfc238a7a78eaef604759de37ab92ad38e46331adf7ff2e7fe8f2a"
+    },
+    "questions": {
+      "path": "questions.jsonl",
+      "records": 40,
+      "bytes": 16590,
+      "sha256": "0b245041c5765600a83302f92ca5856e09f21cd19b092dad0acf378450e2c8b1"
+    }
+  },
+  "batch_source_hashes": [
+    {
+      "sha256": "0b59c5b07ca2d823c067eceb2077dda4bf4723caadb217da1a7f8a59f0e183f2",
+      "recipe": "bytes_join_double_lf_sorted_filenames",
+      "separator": "\\n\\n",
+      "files": [
+        "corpus/c01v1-2026-05-08-周会.md",
+        "corpus/c01v1-2026-05-27-周会.md"
+      ],
+      "event_count": 11
+    },
+    {
+      "sha256": "ab5381f54d59e40677a837f4d2a4fb425e0b0575f68813182412a05035397f50",
+      "recipe": "bytes_join_double_lf_sorted_filenames",
+      "separator": "\\n\\n",
+      "files": [
+        "corpus/c01v1-2026-06-03-需求评审会.md",
+        "corpus/c01v1-2026-06-17-周会.md",
+        "corpus/c01v1-2026-06-24-周会.md"
+      ],
+      "event_count": 8
+    },
+    {
+      "sha256": "3363c20f475eb0ab89d18135e7d9cc4fc61d497abcebbdd5d310fade8431ba7f",
+      "recipe": "bytes_join_double_lf_sorted_filenames",
+      "separator": "\\n\\n",
+      "files": [
+        "corpus/c01v1-2026-07-01-周会.md",
+        "corpus/c01v1-2026-07-22-周会.md",
+        "corpus/c01v1-2026-07-30-星云技术群.md"
+      ],
+      "event_count": 13
+    }
+  ],
+  "corpus_files": [
+    {
+      "path": "corpus/c01v1-2026-04-10-需求评审会.md",
+      "filename": "c01v1-2026-04-10-需求评审会.md",
+      "bytes": 572,
+      "sha256": "f6ccef0f486fb1aa16efdc041cbea366cda389769a0290350b03d566548a0b8e",
+      "date": "2026-04-10",
+      "occasion": "需求评审会",
+      "sentences": 10,
+      "source_qids": [
+        "F01",
+        "F02",
+        "F10",
+        "F13"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-05-08-周会.md",
+      "filename": "c01v1-2026-05-08-周会.md",
+      "bytes": 329,
+      "sha256": "fcf6b81307c7ee8272ec8328f2fcaa3d6bc45bd32e8e1ac9497dff97e4968bfa",
+      "date": "2026-05-08",
+      "occasion": "周会",
+      "sentences": 8,
+      "source_qids": [
+        "F03",
+        "C02",
+        "C06"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-05-27-周会.md",
+      "filename": "c01v1-2026-05-27-周会.md",
+      "bytes": 708,
+      "sha256": "64b1a49b57452327c6c1f6fce18542c203489ad21b312706b7e273a24f0d483c",
+      "date": "2026-05-27",
+      "occasion": "周会",
+      "sentences": 15,
+      "source_qids": [
+        "F04",
+        "F11",
+        "F14",
+        "C01",
+        "C02",
+        "C06",
+        "C11"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-06-03-需求评审会.md",
+      "filename": "c01v1-2026-06-03-需求评审会.md",
+      "bytes": 657,
+      "sha256": "8f04c3a592ad7043d8cffa3a283ad8dbc198f489fd37a2f36d6bdce219337e9b",
+      "date": "2026-06-03",
+      "occasion": "需求评审会",
+      "sentences": 10,
+      "source_qids": [
+        "F05",
+        "F06",
+        "F08",
+        "F12",
+        "C07",
+        "C10"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-06-17-周会.md",
+      "filename": "c01v1-2026-06-17-周会.md",
+      "bytes": 137,
+      "sha256": "9c032b326b9048c6e02537dbf08c5cb1ce7db74d49b69db0fead07fe0ec9c1be",
+      "date": "2026-06-17",
+      "occasion": "周会",
+      "sentences": 3,
+      "source_qids": [
+        "C03",
+        "T07"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-06-24-周会.md",
+      "filename": "c01v1-2026-06-24-周会.md",
+      "bytes": 72,
+      "sha256": "8e5f4d41d0916294e3c2ad0452ced731545bf648166078227e62b589df89c2be",
+      "date": "2026-06-24",
+      "occasion": "周会",
+      "sentences": 2,
+      "source_qids": [
+        "T07"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-07-01-周会.md",
+      "filename": "c01v1-2026-07-01-周会.md",
+      "bytes": 534,
+      "sha256": "d4c4b7bd0c7333c96eb6bf6a6d70116ca4f9c920d40f8c781b48fab0717cfcb3",
+      "date": "2026-07-01",
+      "occasion": "周会",
+      "sentences": 9,
+      "source_qids": [
+        "F07",
+        "F16",
+        "C01",
+        "C07",
+        "C12"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-07-22-周会.md",
+      "filename": "c01v1-2026-07-22-周会.md",
+      "bytes": 285,
+      "sha256": "b06ea4ee4056d87f88c383f29fff3684de4b717d17bd53eb9c837cf6f67e97ab",
+      "date": "2026-07-22",
+      "occasion": "周会",
+      "sentences": 6,
+      "source_qids": [
+        "C03",
+        "C04",
+        "C09",
+        "C10"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-07-30-星云技术群.md",
+      "filename": "c01v1-2026-07-30-星云技术群.md",
+      "bytes": 184,
+      "sha256": "4e6ab1acbbb1c9ef3b1d51235fa0e12ca31672c745241f50454af40e36792d24",
+      "date": "2026-07-30",
+      "occasion": "星云技术群",
+      "sentences": 3,
+      "source_qids": [
+        "T02"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-03-星云技术群.md",
+      "filename": "c01v1-2026-08-03-星云技术群.md",
+      "bytes": 121,
+      "sha256": "3d55b7305bf01beec5f7ba31504d1afb328b0558d7343e754be096d70444572f",
+      "date": "2026-08-03",
+      "occasion": "星云技术群",
+      "sentences": 2,
+      "source_qids": [
+        "T03"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-05-周会.md",
+      "filename": "c01v1-2026-08-05-周会.md",
+      "bytes": 335,
+      "sha256": "3cbdbd3ab752e494cebfd10eb9108cec8e345781f52e04abf5f9e6006f90dd34",
+      "date": "2026-08-05",
+      "occasion": "周会",
+      "sentences": 6,
+      "source_qids": [
+        "C04",
+        "C08",
+        "C09",
+        "C12"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-12-周会.md",
+      "filename": "c01v1-2026-08-12-周会.md",
+      "bytes": 569,
+      "sha256": "526d655eab21924108ff7c128caf7f93233e9af587bd33c02cd9c36ec8881e7d",
+      "date": "2026-08-12",
+      "occasion": "周会",
+      "sentences": 9,
+      "source_qids": [
+        "F09",
+        "F15",
+        "C08",
+        "C11",
+        "R04"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-20-星云技术群.md",
+      "filename": "c01v1-2026-08-20-星云技术群.md",
+      "bytes": 128,
+      "sha256": "66c378cfc1949e646afe5f002c0c56751a88edf48b4189e90aa37a580f0ba468",
+      "date": "2026-08-20",
+      "occasion": "星云技术群",
+      "sentences": 2,
+      "source_qids": [
+        "T04"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-21-上周四-周会.md",
+      "filename": "c01v1-2026-08-21-上周四-周会.md",
+      "bytes": 127,
+      "sha256": "7d6314d6d271724ce2fb57f0c908f9771782d20ab421799ad6feaa6a616fa7ab",
+      "date": "2026-08-21",
+      "occasion": "(上周四)周会",
+      "sentences": 3,
+      "source_qids": [
+        "C05"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-21-星云技术群.md",
+      "filename": "c01v1-2026-08-21-星云技术群.md",
+      "bytes": 134,
+      "sha256": "04d7dec9a87b6ec98965ccf80bd4d3cfe3ca02330a95f9f9a376b4ee9c52de1b",
+      "date": "2026-08-21",
+      "occasion": "星云技术群",
+      "sentences": 2,
+      "source_qids": [
+        "T06"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-24-星云技术群.md",
+      "filename": "c01v1-2026-08-24-星云技术群.md",
+      "bytes": 88,
+      "sha256": "d1bb1e1132953fe9bab789f48071c33b2ddef617333daef15a4d57e78b9b20d9",
+      "date": "2026-08-24",
+      "occasion": "星云技术群",
+      "sentences": 2,
+      "source_qids": [
+        "T01"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-25-星云技术群.md",
+      "filename": "c01v1-2026-08-25-星云技术群.md",
+      "bytes": 85,
+      "sha256": "997f74741cb610f1f58b060fecc40786bbdc9d18c1ed3715370be520f26943aa",
+      "date": "2026-08-25",
+      "occasion": "星云技术群",
+      "sentences": 2,
+      "source_qids": [
+        "T01"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-26-星云技术群-会后.md",
+      "filename": "c01v1-2026-08-26-星云技术群-会后.md",
+      "bytes": 84,
+      "sha256": "81ff429001720fa381fd3762121e56c6fd84f4b903501b8cc925cf3c3c4a6459",
+      "date": "2026-08-26",
+      "occasion": "星云技术群,会后",
+      "sentences": 2,
+      "source_qids": [
+        "T05"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-26-星云技术群-早上.md",
+      "filename": "c01v1-2026-08-26-星云技术群-早上.md",
+      "bytes": 97,
+      "sha256": "75f417c5a9c8e84c726dc38943979d99f4829b4826d27a688be4dac2302c7c9e",
+      "date": "2026-08-26",
+      "occasion": "星云技术群,早上",
+      "sentences": 2,
+      "source_qids": [
+        "T05"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-26-星云技术群.md",
+      "filename": "c01v1-2026-08-26-星云技术群.md",
+      "bytes": 294,
+      "sha256": "8e9b267150e5a463cdef7fd0702de665f90e445fc8e7a0cd6b60417e6321466c",
+      "date": "2026-08-26",
+      "occasion": "星云技术群",
+      "sentences": 5,
+      "source_qids": [
+        "R01",
+        "R03"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-26-本周二-周会.md",
+      "filename": "c01v1-2026-08-26-本周二-周会.md",
+      "bytes": 191,
+      "sha256": "751f55fae438266067bca5acc0b63fbe031882861d5f5e464024c64c135c43ae",
+      "date": "2026-08-26",
+      "occasion": "(本周二)周会",
+      "sentences": 3,
+      "source_qids": [
+        "C05"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-26-需求评审会.md",
+      "filename": "c01v1-2026-08-26-需求评审会.md",
+      "bytes": 220,
+      "sha256": "7d89b702785d435a925926a8278a8c7ff59e77d281cd19b990b5ec55771ff811",
+      "date": "2026-08-26",
+      "occasion": "需求评审会",
+      "sentences": 4,
+      "source_qids": [
+        "R02"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-28-星云技术群.md",
+      "filename": "c01v1-2026-08-28-星云技术群.md",
+      "bytes": 196,
+      "sha256": "41be0f291ee4a4b1f0a7890ea353db289bc943e3d9d82c8c6ffc85ca74d86ee3",
+      "date": "2026-08-28",
+      "occasion": "星云技术群",
+      "sentences": 4,
+      "source_qids": [
+        "T03",
+        "T08"
+      ]
+    },
+    {
+      "path": "corpus/c01v1-2026-08-29-星云技术群.md",
+      "filename": "c01v1-2026-08-29-星云技术群.md",
+      "bytes": 205,
+      "sha256": "872926cee41520baf6638c42519b72cffb4513d44d6cf0f5d3e76cdc51182006",
+      "date": "2026-08-29",
+      "occasion": "星云技术群",
+      "sentences": 4,
+      "source_qids": [
+        "T04",
+        "T06",
+        "T08"
+      ]
+    }
+  ],
+  "qid_to_corpus_files": {
+    "C01": [
+      "corpus/c01v1-2026-05-27-周会.md",
+      "corpus/c01v1-2026-07-01-周会.md"
+    ],
+    "C02": [
+      "corpus/c01v1-2026-05-08-周会.md",
+      "corpus/c01v1-2026-05-27-周会.md"
+    ],
+    "C03": [
+      "corpus/c01v1-2026-06-17-周会.md",
+      "corpus/c01v1-2026-07-22-周会.md"
+    ],
+    "C04": [
+      "corpus/c01v1-2026-07-22-周会.md",
+      "corpus/c01v1-2026-08-05-周会.md"
+    ],
+    "C05": [
+      "corpus/c01v1-2026-08-21-上周四-周会.md",
+      "corpus/c01v1-2026-08-26-本周二-周会.md"
+    ],
+    "C06": [
+      "corpus/c01v1-2026-05-08-周会.md",
+      "corpus/c01v1-2026-05-27-周会.md"
+    ],
+    "C07": [
+      "corpus/c01v1-2026-06-03-需求评审会.md",
+      "corpus/c01v1-2026-07-01-周会.md"
+    ],
+    "C08": [
+      "corpus/c01v1-2026-08-05-周会.md",
+      "corpus/c01v1-2026-08-12-周会.md"
+    ],
+    "C09": [
+      "corpus/c01v1-2026-07-22-周会.md",
+      "corpus/c01v1-2026-08-05-周会.md"
+    ],
+    "C10": [
+      "corpus/c01v1-2026-06-03-需求评审会.md",
+      "corpus/c01v1-2026-07-22-周会.md"
+    ],
+    "C11": [
+      "corpus/c01v1-2026-05-27-周会.md",
+      "corpus/c01v1-2026-08-12-周会.md"
+    ],
+    "C12": [
+      "corpus/c01v1-2026-07-01-周会.md",
+      "corpus/c01v1-2026-08-05-周会.md"
+    ],
+    "F01": [
+      "corpus/c01v1-2026-04-10-需求评审会.md"
+    ],
+    "F02": [
+      "corpus/c01v1-2026-04-10-需求评审会.md"
+    ],
+    "F03": [
+      "corpus/c01v1-2026-05-08-周会.md"
+    ],
+    "F04": [
+      "corpus/c01v1-2026-05-27-周会.md"
+    ],
+    "F05": [
+      "corpus/c01v1-2026-06-03-需求评审会.md"
+    ],
+    "F06": [
+      "corpus/c01v1-2026-06-03-需求评审会.md"
+    ],
+    "F07": [
+      "corpus/c01v1-2026-07-01-周会.md"
+    ],
+    "F08": [
+      "corpus/c01v1-2026-06-03-需求评审会.md"
+    ],
+    "F09": [
+      "corpus/c01v1-2026-08-12-周会.md"
+    ],
+    "F10": [
+      "corpus/c01v1-2026-04-10-需求评审会.md"
+    ],
+    "F11": [
+      "corpus/c01v1-2026-05-27-周会.md"
+    ],
+    "F12": [
+      "corpus/c01v1-2026-06-03-需求评审会.md"
+    ],
+    "F13": [
+      "corpus/c01v1-2026-04-10-需求评审会.md"
+    ],
+    "F14": [
+      "corpus/c01v1-2026-05-27-周会.md"
+    ],
+    "F15": [
+      "corpus/c01v1-2026-08-12-周会.md"
+    ],
+    "F16": [
+      "corpus/c01v1-2026-07-01-周会.md"
+    ],
+    "R01": [
+      "corpus/c01v1-2026-08-26-星云技术群.md"
+    ],
+    "R02": [
+      "corpus/c01v1-2026-08-26-需求评审会.md"
+    ],
+    "R03": [
+      "corpus/c01v1-2026-08-26-星云技术群.md"
+    ],
+    "R04": [
+      "corpus/c01v1-2026-08-12-周会.md"
+    ],
+    "T01": [
+      "corpus/c01v1-2026-08-24-星云技术群.md",
+      "corpus/c01v1-2026-08-25-星云技术群.md"
+    ],
+    "T02": [
+      "corpus/c01v1-2026-07-30-星云技术群.md"
+    ],
+    "T03": [
+      "corpus/c01v1-2026-08-03-星云技术群.md",
+      "corpus/c01v1-2026-08-28-星云技术群.md"
+    ],
+    "T04": [
+      "corpus/c01v1-2026-08-20-星云技术群.md",
+      "corpus/c01v1-2026-08-29-星云技术群.md"
+    ],
+    "T05": [
+      "corpus/c01v1-2026-08-26-星云技术群-会后.md",
+      "corpus/c01v1-2026-08-26-星云技术群-早上.md"
+    ],
+    "T06": [
+      "corpus/c01v1-2026-08-21-星云技术群.md",
+      "corpus/c01v1-2026-08-29-星云技术群.md"
+    ],
+    "T07": [
+      "corpus/c01v1-2026-06-17-周会.md",
+      "corpus/c01v1-2026-06-24-周会.md"
+    ],
+    "T08": [
+      "corpus/c01v1-2026-08-28-星云技术群.md",
+      "corpus/c01v1-2026-08-29-星云技术群.md"
+    ]
+  }
+}

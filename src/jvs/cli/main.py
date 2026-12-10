@@ -83,12 +83,22 @@ def _ensure_db_exists(db: Path) -> None:
         raise typer.Exit(code=EXIT_INPUT_OR_REFUSED)
 
 
+def _build_settings(db: Path, **overrides: object) -> JVSSettings:
+    """统一构造 JVSSettings 并透传非 None 覆盖项，保证 CLI 组合根不丢失环境变量配置。"""
+    kwargs: dict[str, object] = {"db_path": db}
+    for key, val in overrides.items():
+        if val is not None:
+            kwargs[key] = val
+    return JVSSettings(**kwargs)  # type: ignore[arg-type]
+
+
 @graph_app.command("init")
 def graph_init(
     db: Annotated[Path, typer.Option("--db", help="SQLite database path")],
 ) -> None:
     """Initialize a JVS causal graph SQLite database with indexes and FTS5."""
-    with CausalEngine(db) as engine:
+    settings = _build_settings(db)
+    with CausalEngine(db, settings=settings) as engine:
         engine.init()
     console.print(f"[green]Initialized database:[/green] {db}")
 
@@ -113,13 +123,64 @@ def graph_ingest(
         err_console.print(f"[red]jvs: {exc}[/red]")
         raise typer.Exit(code=EXIT_INPUT_OR_REFUSED) from exc
 
-    with CausalEngine(db) as engine:
+    settings = _build_settings(db)
+    with CausalEngine(db, settings=settings) as engine:
         engine.init()
         ev_stats = engine.ingest_events(ev_list, embed=embed)
         ed_stats = (
             engine.ingest_edges(ed_list, apply_gate=apply_gate) if ed_list else {}
         )
     console.print({"events": ev_stats, "edges": ed_stats})
+
+
+@graph_app.command("merge")
+def graph_merge(
+    db: Annotated[Path, typer.Option("--db", help="SQLite database path")],
+    events: Annotated[Path, typer.Option("--events", help="Incoming events JSONL path")],
+    allow_rule_strong: Annotated[
+        bool,
+        typer.Option(
+            "--allow-rule-strong/--conservative-edges",
+            help="Allow value-chain closed rule edges to be marked strong (default conservative)",
+        ),
+    ] = False,
+    auto_link: Annotated[
+        bool,
+        typer.Option(
+            "--auto-link/--no-auto-link",
+            help="Automatically infer and attach confidence-gated evolution edges",
+        ),
+    ] = True,
+    embed: Annotated[
+        bool, typer.Option("--embed", help="Compute embeddings for newly inserted events")
+    ] = False,
+    as_json: Annotated[bool, typer.Option("--json", help="Print JSON summary")] = False,
+) -> None:
+    """Incrementally merge events with O(M*K) deduplication, conflict detection, and edge links."""
+    try:
+        ev_list = _read_jsonl_models(events, Event)
+    except InputValidationError as exc:
+        err_console.print(f"[red]jvs: {exc}[/red]")
+        raise typer.Exit(code=EXIT_INPUT_OR_REFUSED) from exc
+
+    settings = _build_settings(db)
+    with CausalEngine(db, settings=settings) as engine:
+        engine.init()
+        res = engine.ingest_incremental(
+            ev_list,
+            allow_rule_strong=allow_rule_strong,
+            auto_link=auto_link,
+            embed=embed,
+        )
+    if as_json:
+        typer.echo(res.model_dump_json(indent=2))
+    else:
+        console.print(
+            f"[green]Merged[/green] incoming={res.total_incoming} "
+            f"inserted={len(res.inserted_events)} duplicates={len(res.duplicate_events)} "
+            f"enriched_reasons={len(res.enriched_reasons)} "
+            f"edges={len(res.inferred_edges)} conflicts={len(res.conflicts)}"
+        )
 
 
 @graph_app.command("ingest-text")
@@ -137,9 +198,12 @@ def graph_ingest_text(
         err_console.print(f"[red]jvs: 输入文件不存在: {file}[/red]")
         raise typer.Exit(code=EXIT_INPUT_OR_REFUSED)
     text = file.read_text(encoding="utf-8")
+    settings = _build_settings(db)
     try:
-        with CausalEngine(db) as engine:
-            res = engine.ingest_text(text, corpus=corpus, judge_edges=judge_edges)
+        with CausalEngine(db, settings=settings) as engine:
+            res = engine.ingest_text(
+                text, corpus=corpus, path=file.name, judge_edges=judge_edges
+            )
     except PrivacyBlocked as exc:
         err_console.print(f"[red]jvs privacy blocked: {exc}[/red]")
         raise typer.Exit(code=EXIT_INPUT_OR_REFUSED) from exc
@@ -156,7 +220,8 @@ def graph_stats(
 ) -> None:
     """Display graph storage counts and structural diagnostics."""
     _ensure_db_exists(db)
-    with CausalEngine(db, read_only=True) as engine:
+    settings = _build_settings(db)
+    with CausalEngine(db, settings=settings, read_only=True) as engine:
         payload = {"storage": engine.stats(), "analytics": engine.analytics()}
     if as_json:
         typer.echo(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -173,6 +238,8 @@ def graph_stats(
     table.add_row("Connected Components", str(an["connected_components"]))
     table.add_row("Isolated Nodes", str(an["isolated_nodes"]))
     table.add_row("FTS5 Indexed", str(st["fts5_indexed"]))
+    table.add_row("Source Chunks", str(st.get("source_chunks", 0)))
+    table.add_row("Chunks FTS Indexed", str(st.get("chunks_fts_indexed", False)))
     table.add_row("Vec Indexed", str(st["vec_indexed"]))
     console.print(table)
 
@@ -183,7 +250,8 @@ def graph_rebuild_index(
 ) -> None:
     """Upgrade schema (if needed) and rebuild the FTS5 trigram search index."""
     _ensure_db_exists(db)
-    with CausalEngine(db, read_only=False) as engine:
+    settings = _build_settings(db)
+    with CausalEngine(db, settings=settings, read_only=False) as engine:
         count = engine.rebuild_index()
     console.print(f"[green]Rebuilt FTS5 index for {count} events[/green]")
 
@@ -192,13 +260,18 @@ def graph_rebuild_index(
 def graph_search(
     query: Annotated[str, typer.Argument(help="Search query")],
     db: Annotated[Path, typer.Option("--db", help="SQLite database path")],
-    k: Annotated[int, typer.Option("--k", help="Top K results")] = 5,
+    k: Annotated[int | None, typer.Option("--k", help="Top K results")] = None,
+    v201_compat: Annotated[
+        bool | None,
+        typer.Option("--v201-compat/--no-v201-compat", help="Freeze v2.0.1 retrieval behavior"),
+    ] = None,
     as_json: Annotated[bool, typer.Option("--json", help="Print JSON output")] = False,
 ) -> None:
     """Search events via hybrid FTS5 trigram, vector, and temporal RRF."""
     _ensure_db_exists(db)
-    with CausalEngine(db, read_only=True) as engine:
-        hits = engine.search(query, k=k)
+    settings = _build_settings(db, v201_compat=v201_compat)
+    with CausalEngine(db, settings=settings, read_only=True) as engine:
+        hits = engine.search(query, k=k if k is not None else settings.anchor_k)
     if as_json:
         typer.echo(
             json.dumps([h.model_dump() for h in hits], ensure_ascii=False, indent=2)
@@ -220,20 +293,23 @@ def graph_search(
 def graph_why(
     event_id: Annotated[str, typer.Argument(help="Starting event ID")],
     db: Annotated[Path, typer.Option("--db", help="SQLite database path")],
-    max_hops: Annotated[int, typer.Option("--max-hops", help="Max BFS hops")] = 3,
+    max_hops: Annotated[int | None, typer.Option("--max-hops", help="Max BFS hops")] = None,
     allow_weak: Annotated[
-        bool, typer.Option("--allow-weak", help="Allow weak edges to expand multi-hop")
-    ] = False,
+        bool | None,
+        typer.Option(
+            "--allow-weak/--no-allow-weak", help="Allow weak edges to expand multi-hop"
+        ),
+    ] = None,
     as_json: Annotated[bool, typer.Option("--json", help="Print JSON output")] = False,
 ) -> None:
     """Trace causal chains and M1-11 degradation assessment starting from `event_id`."""
     _ensure_db_exists(db)
-    settings = JVSSettings(db_path=db, allow_weak_expand=allow_weak)
+    settings = _build_settings(db, max_hops=max_hops, allow_weak_expand=allow_weak)
     with CausalEngine(db, settings=settings, read_only=True) as engine:
         cfg = TraversalConfig(
-            max_hops=max_hops,
+            max_hops=settings.max_hops,
             conf_gate=settings.conf_gate,
-            allow_weak_expand=allow_weak,
+            allow_weak_expand=settings.allow_weak_expand,
             reverse_enabled=settings.reverse_enabled,
             allowed_reverse_types=settings.reverse_types,
         )
@@ -279,8 +355,9 @@ def graph_timeline(
 ) -> None:
     """List events chronologically with incident edge annotations."""
     _ensure_db_exists(db)
+    settings = _build_settings(db)
     try:
-        with CausalEngine(db, read_only=True) as engine:
+        with CausalEngine(db, settings=settings, read_only=True) as engine:
             res = engine.timeline(subject=subject, from_ts=from_ts, to_ts=to_ts)
     except ValueError as exc:
         err_console.print(f"[red]jvs: {exc}[/red]")
@@ -405,13 +482,34 @@ def qa_ask(
     offline: Annotated[
         bool, typer.Option("--offline", help="Use offline extractive template (no LLM)")
     ] = False,
+    agentic: Annotated[
+        bool,
+        typer.Option(
+            "--agentic/--no-agentic",
+            help="Enable budgeted multi-step Agentic causal exploration loop",
+        ),
+    ] = False,
+    max_steps: Annotated[
+        int,
+        typer.Option("--max-steps", min=1, max=8, help="Step budget for Agentic exploration"),
+    ] = 3,
+    v201_compat: Annotated[
+        bool | None,
+        typer.Option("--v201-compat/--no-v201-compat", help="Freeze v2.0.1 behavior"),
+    ] = None,
     as_json: Annotated[bool, typer.Option("--json", help="Print JSON output")] = False,
 ) -> None:
     """Answer a single causal question grounded in the graph."""
     _ensure_db_exists(db)
+    settings = _build_settings(db, v201_compat=v201_compat)
     try:
-        with CausalEngine(db, read_only=True) as engine:
-            ans = engine.ask(question, use_llm=not offline)
+        with CausalEngine(db, settings=settings, read_only=True) as engine:
+            ans = engine.ask(
+                question,
+                use_llm=not offline,
+                agentic=agentic,
+                max_steps=max_steps,
+            )
     except PrivacyBlocked as exc:
         err_console.print(f"[red]jvs privacy blocked: {exc}[/red]")
         raise typer.Exit(code=EXIT_INPUT_OR_REFUSED) from exc
@@ -429,6 +527,21 @@ def qa_run(
     offline: Annotated[
         bool, typer.Option("--offline", help="Run offline extractive mode (no LLM)")
     ] = False,
+    agentic: Annotated[
+        bool,
+        typer.Option(
+            "--agentic/--no-agentic",
+            help="Enable budgeted multi-step Agentic causal exploration loop",
+        ),
+    ] = False,
+    max_steps: Annotated[
+        int,
+        typer.Option("--max-steps", min=1, max=8, help="Step budget for Agentic exploration"),
+    ] = 3,
+    v201_compat: Annotated[
+        bool | None,
+        typer.Option("--v201-compat/--no-v201-compat", help="Freeze v2.0.1 behavior"),
+    ] = None,
     allow_blocked: Annotated[bool, typer.Option("--allow-blocked")] = False,
     discard_incompatible: Annotated[bool, typer.Option("--discard-incompatible")] = False,
     dry_run: Annotated[bool, typer.Option("--dry-run")] = False,
@@ -436,12 +549,15 @@ def qa_run(
 ) -> None:
     """Execute batch QA over a JSONL question set with preflight privacy and resume checks."""
     _ensure_db_exists(db)
+    settings = _build_settings(db, v201_compat=v201_compat)
     try:
-        with CausalEngine(db, read_only=True) as engine:
+        with CausalEngine(db, settings=settings, read_only=True) as engine:
             meta, rc = engine.run_qa_batch(
                 questions,
                 out,
                 use_llm=not offline,
+                agentic=agentic,
+                max_steps=max_steps,
                 allow_blocked=allow_blocked,
                 discard_incompatible=discard_incompatible,
                 dry_run=dry_run,
@@ -467,6 +583,10 @@ def qa_prompt(
     questions: Annotated[Path, typer.Option("--questions", help="Questions JSONL path")],
     out: Annotated[Path, typer.Option("--out", help="Output directory")],
     diff: Annotated[Path | None, typer.Option("--diff", help="Baseline prompt dir to diff")] = None,
+    v201_compat: Annotated[
+        bool | None,
+        typer.Option("--v201-compat/--no-v201-compat", help="Freeze v2.0.1 behavior"),
+    ] = None,
     force: Annotated[
         bool, typer.Option("--force", help="Overwrite existing prompt output")
     ] = False,
@@ -474,8 +594,9 @@ def qa_prompt(
 ) -> None:
     """Export per-question production prompts offline and optionally diff against a baseline."""
     _ensure_db_exists(db)
+    settings = _build_settings(db, v201_compat=v201_compat)
     try:
-        with CausalEngine(db, read_only=True) as engine:
+        with CausalEngine(db, settings=settings, read_only=True) as engine:
             stats = engine.export_promptset(questions, out, baseline_dir=diff, force=force)
     except InputValidationError as exc:
         err_console.print(f"[red]jvs: {exc}[/red]")
@@ -662,7 +783,8 @@ def mcp_serve(
     """Start the JVS MCPServer over stdio, SSE, or streamable HTTP."""
     from jvs.mcp.server import create_mcp_server
 
-    server = create_mcp_server(db, read_only=read_only)
+    settings = _build_settings(db)
+    server = create_mcp_server(db, settings=settings, read_only=read_only)
     server.run(transport=transport)
 
 

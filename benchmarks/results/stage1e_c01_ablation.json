@@ -1,0 +1,5884 @@
+{
+  "schema": "jvs-stage1e-ablation/1",
+  "generated_at": "2026-12-09T16:30:49+00:00",
+  "jvs_version": "2.0.1",
+  "dataset": {
+    "name": "c01",
+    "dir": "benchmarks/data/c01",
+    "manifest_sha256": "6304e0449743b311935ea8f68b983ec64f1f47375186b74fd9937be87150110f",
+    "events_sha256": "b82b760cefaeab0aeaeb55ab8b7bd134d59f35a80d05fffcab4680aa13f1848f",
+    "edges_sha256": "a622e698dfdfc238a7a78eaef604759de37ab92ad38e46331adf7ff2e7fe8f2a",
+    "questions_sha256": "0b245041c5765600a83302f92ca5856e09f21cd19b092dad0acf378450e2c8b1",
+    "graph_stats": {
+      "events": 69,
+      "edges": 20,
+      "fts5_indexed": true,
+      "vec_indexed": false,
+      "vec_extension_loaded": true,
+      "source_chunks": 0,
+      "chunk_fts_indexed": false
+    }
+  },
+  "has_atomic_gold": false,
+  "unsealed_holdout": false,
+  "chunk_source": "readonly_corpus",
+  "fts_enabled": true,
+  "arm_order": [
+    "v201_compat",
+    "+1A",
+    "+1A_mb_relaxed",
+    "+1A+1B",
+    "+1A+1B+1C",
+    "FULL",
+    "FULL-1A",
+    "FULL-1B",
+    "FULL-1C",
+    "FULL-1D"
+  ],
+  "status_matrix": {
+    "offline_ablation_10arm": {
+      "status": "PASS",
+      "note": "已在 c01 上完成 10 臂正反双方向消融（40 题，主切片轨=readonly_corpus）"
+    },
+    "online_twoarm_llm": {
+      "status": "NOT_RUN",
+      "note": "未配置在线 LLM 凭证（.env），在线同场双臂盲评严格标为 NOT_RUN"
+    },
+    "vector_retrieval": {
+      "status": "SKIPPED",
+      "note": "离线消融未启用外部 Embedding 模型（无向量索引写入）"
+    }
+  },
+  "gates": {
+    "G1_B_v201_compat_frozen_parity": {
+      "status": "PASS",
+      "matched": 40,
+      "total": 40,
+      "mismatched_qids": [],
+      "note": "v201_compat 与冻结 v2.0.1 基线 40/40 逐题（anchors/prompt_sha256/answer_text）完全一致"
+    },
+    "M_P1_retrieval_gain": {
+      "status": "FAIL",
+      "doc_recall_at_5_base": 0.9,
+      "doc_recall_at_5_full": 0.925,
+      "doc_recall_at_5_delta_pp": 2.5,
+      "doc_recall_target_pp": 15.0,
+      "doc_recall_met": false,
+      "anchors_at_1_base": 0.7,
+      "anchors_at_1_full": 0.775,
+      "anchors_at_1_delta_pp": 7.5,
+      "anchors_at_1_non_degraded": true,
+      "note": "doc_recall@5: 90.00% -> 92.50% (+2.50pp, 门槛 >= +15.00pp); anchors@1: +7.50pp (门槛 >= 0.00pp)（注：基线 doc_recall@5 已达 90.00%，数学天花板仅剩 +10.00pp）"
+    },
+    "G2_privacy_gate_stability": {
+      "status": "PASS",
+      "v201_blocked_rate": 0.075,
+      "full_blocked_rate": 0.025,
+      "full_filtered_chunks": 4,
+      "note": "PrivacyGate 拦截率 7.50% -> 2.50%，切片级过滤 4 条"
+    }
+  },
+  "arms": {
+    "v201_compat": {
+      "arm_id": "v201_compat",
+      "direction": "baseline",
+      "label": "v2.0.1 行为冻结基线",
+      "control_scope_note": "严格冻结为 v2.0.1 行为且不挂载原文切片。",
+      "chunk_mount": {
+        "mode": "none",
+        "mounted_hashes": 0,
+        "mounted_chunks": 0,
+        "db_source_chunks": 0
+      },
+      "settings": {
+        "db_path": "ephemeral://c01.db",
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "llm_max_tokens": 1024,
+        "llm_temperature": 0.2,
+        "embedding_model": null,
+        "conf_gate": 0.6,
+        "allow_weak_expand": false,
+        "anchor_k": 5,
+        "max_hops": 3,
+        "reverse_enabled": true,
+        "qa_reverse_types": [
+          "cause",
+          "trigger"
+        ],
+        "include_temporal_neighbors": false,
+        "v201_compat": true,
+        "fts_max_terms": 64,
+        "default_year": 2026,
+        "lexical_full_scan_limit": 500,
+        "min_bigram": 6,
+        "lexical_relaxed_gate": false,
+        "enable_chunk_injection": false,
+        "enable_chunk_retrieval": false,
+        "chunk_top_k": 4,
+        "chunk_max_chars": 420,
+        "chunk_privacy_filter": true,
+        "enable_state_resolution": false,
+        "enable_intent_routing": false,
+        "privacy_enabled": true,
+        "privacy_require_names": false
+      },
+      "retrieval_metrics": {
+        "answerable_questions": 40,
+        "total_questions": 40,
+        "anchors_non_empty_count": 39,
+        "anchors_non_empty_rate": 0.975,
+        "mean_anchors_count": 3.675,
+        "mean_chain_edges": 1.175,
+        "doc_recall_at_5_mean": 0.9,
+        "doc_any_hit_at_5_count": 38,
+        "doc_any_hit_at_5_rate": 0.95,
+        "doc_any_hit_at_5_ci": [
+          0.834961,
+          0.986179
+        ],
+        "anchors_at_1_count": 28,
+        "anchors_at_1_rate": 0.7,
+        "anchors_at_1_ci": [
+          0.5457,
+          0.819252
+        ],
+        "total_injected_chunks": 0,
+        "mean_injected_chunks": 0.0,
+        "total_filtered_chunks": 0,
+        "total_prompt_bytes": 63993,
+        "mean_prompt_bytes": 1599.8
+      },
+      "privacy_audit": {
+        "total_prompts_checked": 40,
+        "blocked_count": 3,
+        "blocked_rate": 0.075,
+        "blocked_qids": [
+          "F04",
+          "T06",
+          "T08"
+        ],
+        "filtered_chunks_count": 0
+      },
+      "rule_eval_summary": {
+        "total_questions": 40,
+        "available_count": 39,
+        "availability_rate": 0.975,
+        "cause_hit_count": 8,
+        "cause_hit_rate": 0.2,
+        "effect_hit_count": 8,
+        "effect_hit_rate": 0.2,
+        "evidence_hint_hit_count": 39,
+        "evidence_hint_hit_rate": 0.975,
+        "causal_correct_count": 8,
+        "causal_accuracy": 0.2,
+        "causal_accuracy_ci": [
+          0.105,
+          0.347573
+        ],
+        "evidence_completeness": 0.975,
+        "qualified_rate_all": 0.2
+      },
+      "atomic_five_dim_summary": null,
+      "degradation_distribution": {
+        "no_chain": 26,
+        "none": 14
+      },
+      "intent_distribution": {
+        "none": 40
+      },
+      "by_question_type": {
+        "事实": {
+          "total": 16,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.4375,
+          "rule_effect_hit_rate": 0.4375,
+          "rule_causal_accuracy": 0.4375,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.6875
+        },
+        "因果更新": {
+          "total": 12,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.0,
+          "rule_effect_hit_rate": 0.0,
+          "rule_causal_accuracy": 0.0,
+          "doc_recall_at_5_mean": 0.7917,
+          "doc_any_hit_at_5_rate": 0.9167,
+          "anchors_at_1_rate": 0.5833
+        },
+        "时间衰减": {
+          "total": 8,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.125,
+          "rule_effect_hit_rate": 0.125,
+          "rule_causal_accuracy": 0.125,
+          "doc_recall_at_5_mean": 0.9375,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 1.0
+        },
+        "纠错": {
+          "total": 4,
+          "available_rate": 0.75,
+          "rule_cause_hit_rate": 0.0,
+          "rule_effect_hit_rate": 0.0,
+          "rule_causal_accuracy": 0.0,
+          "doc_recall_at_5_mean": 0.75,
+          "doc_any_hit_at_5_rate": 0.75,
+          "anchors_at_1_rate": 0.5
+        }
+      }
+    },
+    "+1A": {
+      "arm_id": "+1A",
+      "direction": "forward",
+      "label": "仅开启 1A 检索修复与限流",
+      "control_scope_note": "关闭 1B/1C/1D 且不挂载原文切片，单独度量 1A 检索与限流增量。",
+      "chunk_mount": {
+        "mode": "none",
+        "mounted_hashes": 0,
+        "mounted_chunks": 0,
+        "db_source_chunks": 0
+      },
+      "settings": {
+        "db_path": "ephemeral://c01.db",
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "llm_max_tokens": 1024,
+        "llm_temperature": 0.2,
+        "embedding_model": null,
+        "conf_gate": 0.6,
+        "allow_weak_expand": false,
+        "anchor_k": 5,
+        "max_hops": 3,
+        "reverse_enabled": true,
+        "qa_reverse_types": [
+          "cause",
+          "trigger"
+        ],
+        "include_temporal_neighbors": false,
+        "v201_compat": false,
+        "fts_max_terms": 64,
+        "default_year": 2026,
+        "lexical_full_scan_limit": 500,
+        "min_bigram": 6,
+        "lexical_relaxed_gate": false,
+        "enable_chunk_injection": false,
+        "enable_chunk_retrieval": false,
+        "chunk_top_k": 4,
+        "chunk_max_chars": 420,
+        "chunk_privacy_filter": true,
+        "enable_state_resolution": false,
+        "enable_intent_routing": false,
+        "privacy_enabled": true,
+        "privacy_require_names": false
+      },
+      "retrieval_metrics": {
+        "answerable_questions": 40,
+        "total_questions": 40,
+        "anchors_non_empty_count": 39,
+        "anchors_non_empty_rate": 0.975,
+        "mean_anchors_count": 3.6,
+        "mean_chain_edges": 1.35,
+        "doc_recall_at_5_mean": 0.9,
+        "doc_any_hit_at_5_count": 39,
+        "doc_any_hit_at_5_rate": 0.975,
+        "doc_any_hit_at_5_ci": [
+          0.871186,
+          0.995573
+        ],
+        "anchors_at_1_count": 28,
+        "anchors_at_1_rate": 0.7,
+        "anchors_at_1_ci": [
+          0.5457,
+          0.819252
+        ],
+        "total_injected_chunks": 0,
+        "mean_injected_chunks": 0.0,
+        "total_filtered_chunks": 0,
+        "total_prompt_bytes": 65281,
+        "mean_prompt_bytes": 1632.0
+      },
+      "privacy_audit": {
+        "total_prompts_checked": 40,
+        "blocked_count": 1,
+        "blocked_rate": 0.025,
+        "blocked_qids": [
+          "T06"
+        ],
+        "filtered_chunks_count": 0
+      },
+      "rule_eval_summary": {
+        "total_questions": 40,
+        "available_count": 39,
+        "availability_rate": 0.975,
+        "cause_hit_count": 9,
+        "cause_hit_rate": 0.225,
+        "effect_hit_count": 9,
+        "effect_hit_rate": 0.225,
+        "evidence_hint_hit_count": 39,
+        "evidence_hint_hit_rate": 0.975,
+        "causal_correct_count": 9,
+        "causal_accuracy": 0.225,
+        "causal_accuracy_ci": [
+          0.123161,
+          0.375031
+        ],
+        "evidence_completeness": 0.975,
+        "qualified_rate_all": 0.225
+      },
+      "atomic_five_dim_summary": null,
+      "degradation_distribution": {
+        "no_chain": 12,
+        "none": 6,
+        "weak_only": 22
+      },
+      "intent_distribution": {
+        "none": 40
+      },
+      "by_question_type": {
+        "事实": {
+          "total": 16,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.5,
+          "rule_effect_hit_rate": 0.5,
+          "rule_causal_accuracy": 0.5,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.75
+        },
+        "因果更新": {
+          "total": 12,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.0,
+          "rule_effect_hit_rate": 0.0,
+          "rule_causal_accuracy": 0.0,
+          "doc_recall_at_5_mean": 0.8333,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.5
+        },
+        "时间衰减": {
+          "total": 8,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.0,
+          "rule_effect_hit_rate": 0.0,
+          "rule_causal_accuracy": 0.0,
+          "doc_recall_at_5_mean": 0.875,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 1.0
+        },
+        "纠错": {
+          "total": 4,
+          "available_rate": 0.75,
+          "rule_cause_hit_rate": 0.25,
+          "rule_effect_hit_rate": 0.25,
+          "rule_causal_accuracy": 0.25,
+          "doc_recall_at_5_mean": 0.75,
+          "doc_any_hit_at_5_rate": 0.75,
+          "anchors_at_1_rate": 0.5
+        }
+      }
+    },
+    "+1A_mb_relaxed": {
+      "arm_id": "+1A_mb_relaxed",
+      "direction": "independent",
+      "label": "1A + 独立 min_bigram 动态放宽臂",
+      "control_scope_note": "遵 DECISIONS-20261103 §三独立消融臂，在 +1A 基础上仅开 lexical_relaxed_gate=True。",
+      "chunk_mount": {
+        "mode": "none",
+        "mounted_hashes": 0,
+        "mounted_chunks": 0,
+        "db_source_chunks": 0
+      },
+      "settings": {
+        "db_path": "ephemeral://c01.db",
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "llm_max_tokens": 1024,
+        "llm_temperature": 0.2,
+        "embedding_model": null,
+        "conf_gate": 0.6,
+        "allow_weak_expand": false,
+        "anchor_k": 5,
+        "max_hops": 3,
+        "reverse_enabled": true,
+        "qa_reverse_types": [
+          "cause",
+          "trigger"
+        ],
+        "include_temporal_neighbors": false,
+        "v201_compat": false,
+        "fts_max_terms": 64,
+        "default_year": 2026,
+        "lexical_full_scan_limit": 500,
+        "min_bigram": 6,
+        "lexical_relaxed_gate": true,
+        "enable_chunk_injection": false,
+        "enable_chunk_retrieval": false,
+        "chunk_top_k": 4,
+        "chunk_max_chars": 420,
+        "chunk_privacy_filter": true,
+        "enable_state_resolution": false,
+        "enable_intent_routing": false,
+        "privacy_enabled": true,
+        "privacy_require_names": false
+      },
+      "retrieval_metrics": {
+        "answerable_questions": 40,
+        "total_questions": 40,
+        "anchors_non_empty_count": 39,
+        "anchors_non_empty_rate": 0.975,
+        "mean_anchors_count": 3.6,
+        "mean_chain_edges": 1.35,
+        "doc_recall_at_5_mean": 0.9,
+        "doc_any_hit_at_5_count": 39,
+        "doc_any_hit_at_5_rate": 0.975,
+        "doc_any_hit_at_5_ci": [
+          0.871186,
+          0.995573
+        ],
+        "anchors_at_1_count": 28,
+        "anchors_at_1_rate": 0.7,
+        "anchors_at_1_ci": [
+          0.5457,
+          0.819252
+        ],
+        "total_injected_chunks": 0,
+        "mean_injected_chunks": 0.0,
+        "total_filtered_chunks": 0,
+        "total_prompt_bytes": 65281,
+        "mean_prompt_bytes": 1632.0
+      },
+      "privacy_audit": {
+        "total_prompts_checked": 40,
+        "blocked_count": 1,
+        "blocked_rate": 0.025,
+        "blocked_qids": [
+          "T06"
+        ],
+        "filtered_chunks_count": 0
+      },
+      "rule_eval_summary": {
+        "total_questions": 40,
+        "available_count": 39,
+        "availability_rate": 0.975,
+        "cause_hit_count": 9,
+        "cause_hit_rate": 0.225,
+        "effect_hit_count": 9,
+        "effect_hit_rate": 0.225,
+        "evidence_hint_hit_count": 39,
+        "evidence_hint_hit_rate": 0.975,
+        "causal_correct_count": 9,
+        "causal_accuracy": 0.225,
+        "causal_accuracy_ci": [
+          0.123161,
+          0.375031
+        ],
+        "evidence_completeness": 0.975,
+        "qualified_rate_all": 0.225
+      },
+      "atomic_five_dim_summary": null,
+      "degradation_distribution": {
+        "no_chain": 12,
+        "none": 6,
+        "weak_only": 22
+      },
+      "intent_distribution": {
+        "none": 40
+      },
+      "by_question_type": {
+        "事实": {
+          "total": 16,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.5,
+          "rule_effect_hit_rate": 0.5,
+          "rule_causal_accuracy": 0.5,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.75
+        },
+        "因果更新": {
+          "total": 12,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.0,
+          "rule_effect_hit_rate": 0.0,
+          "rule_causal_accuracy": 0.0,
+          "doc_recall_at_5_mean": 0.8333,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.5
+        },
+        "时间衰减": {
+          "total": 8,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.0,
+          "rule_effect_hit_rate": 0.0,
+          "rule_causal_accuracy": 0.0,
+          "doc_recall_at_5_mean": 0.875,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 1.0
+        },
+        "纠错": {
+          "total": 4,
+          "available_rate": 0.75,
+          "rule_cause_hit_rate": 0.25,
+          "rule_effect_hit_rate": 0.25,
+          "rule_causal_accuracy": 0.25,
+          "doc_recall_at_5_mean": 0.75,
+          "doc_any_hit_at_5_rate": 0.75,
+          "anchors_at_1_rate": 0.5
+        }
+      }
+    },
+    "+1A+1B": {
+      "arm_id": "+1A+1B",
+      "direction": "forward",
+      "label": "1A + 1B 原文切片回表与第四路 RRF",
+      "control_scope_note": "开启 1A+1B 并挂载原文切片，关闭 1C/1D。",
+      "chunk_mount": {
+        "mode": "readonly_corpus",
+        "mounted_hashes": 27,
+        "mounted_chunks": 32,
+        "db_source_chunks": 0
+      },
+      "settings": {
+        "db_path": "ephemeral://c01.db",
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "llm_max_tokens": 1024,
+        "llm_temperature": 0.2,
+        "embedding_model": null,
+        "conf_gate": 0.6,
+        "allow_weak_expand": false,
+        "anchor_k": 5,
+        "max_hops": 3,
+        "reverse_enabled": true,
+        "qa_reverse_types": [
+          "cause",
+          "trigger"
+        ],
+        "include_temporal_neighbors": false,
+        "v201_compat": false,
+        "fts_max_terms": 64,
+        "default_year": 2026,
+        "lexical_full_scan_limit": 500,
+        "min_bigram": 6,
+        "lexical_relaxed_gate": false,
+        "enable_chunk_injection": true,
+        "enable_chunk_retrieval": true,
+        "chunk_top_k": 4,
+        "chunk_max_chars": 420,
+        "chunk_privacy_filter": true,
+        "enable_state_resolution": false,
+        "enable_intent_routing": false,
+        "privacy_enabled": true,
+        "privacy_require_names": false
+      },
+      "retrieval_metrics": {
+        "answerable_questions": 40,
+        "total_questions": 40,
+        "anchors_non_empty_count": 40,
+        "anchors_non_empty_rate": 1.0,
+        "mean_anchors_count": 4.4,
+        "mean_chain_edges": 1.55,
+        "doc_recall_at_5_mean": 0.925,
+        "doc_any_hit_at_5_count": 40,
+        "doc_any_hit_at_5_rate": 1.0,
+        "doc_any_hit_at_5_ci": [
+          0.912378,
+          1.0
+        ],
+        "anchors_at_1_count": 31,
+        "anchors_at_1_rate": 0.775,
+        "anchors_at_1_ci": [
+          0.624969,
+          0.876839
+        ],
+        "total_injected_chunks": 127,
+        "mean_injected_chunks": 3.175,
+        "total_filtered_chunks": 4,
+        "total_prompt_bytes": 135438,
+        "mean_prompt_bytes": 3385.9
+      },
+      "privacy_audit": {
+        "total_prompts_checked": 40,
+        "blocked_count": 1,
+        "blocked_rate": 0.025,
+        "blocked_qids": [
+          "T06"
+        ],
+        "filtered_chunks_count": 4
+      },
+      "rule_eval_summary": {
+        "total_questions": 40,
+        "available_count": 40,
+        "availability_rate": 1.0,
+        "cause_hit_count": 17,
+        "cause_hit_rate": 0.425,
+        "effect_hit_count": 17,
+        "effect_hit_rate": 0.425,
+        "evidence_hint_hit_count": 40,
+        "evidence_hint_hit_rate": 1.0,
+        "causal_correct_count": 17,
+        "causal_accuracy": 0.425,
+        "causal_accuracy_ci": [
+          0.285094,
+          0.578049
+        ],
+        "evidence_completeness": 1.0,
+        "qualified_rate_all": 0.425
+      },
+      "atomic_five_dim_summary": null,
+      "degradation_distribution": {
+        "no_chain": 12,
+        "none": 6,
+        "weak_only": 22
+      },
+      "intent_distribution": {
+        "none": 40
+      },
+      "by_question_type": {
+        "事实": {
+          "total": 16,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.8125,
+          "rule_effect_hit_rate": 0.8125,
+          "rule_causal_accuracy": 0.8125,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.6875
+        },
+        "因果更新": {
+          "total": 12,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.0,
+          "rule_effect_hit_rate": 0.0,
+          "rule_causal_accuracy": 0.0,
+          "doc_recall_at_5_mean": 0.8333,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.8333
+        },
+        "时间衰减": {
+          "total": 8,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.125,
+          "rule_effect_hit_rate": 0.125,
+          "rule_causal_accuracy": 0.125,
+          "doc_recall_at_5_mean": 0.875,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 1.0
+        },
+        "纠错": {
+          "total": 4,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.75,
+          "rule_effect_hit_rate": 0.75,
+          "rule_causal_accuracy": 0.75,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.5
+        }
+      }
+    },
+    "+1A+1B+1C": {
+      "arm_id": "+1A+1B+1C",
+      "direction": "forward",
+      "label": "1A + 1B + 1C 时序状态覆盖消歧",
+      "control_scope_note": "在 +1A+1B 基础上开启状态消歧与 supersede 反向遍历，关闭 1D。",
+      "chunk_mount": {
+        "mode": "readonly_corpus",
+        "mounted_hashes": 27,
+        "mounted_chunks": 32,
+        "db_source_chunks": 0
+      },
+      "settings": {
+        "db_path": "ephemeral://c01.db",
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "llm_max_tokens": 1024,
+        "llm_temperature": 0.2,
+        "embedding_model": null,
+        "conf_gate": 0.6,
+        "allow_weak_expand": false,
+        "anchor_k": 5,
+        "max_hops": 3,
+        "reverse_enabled": true,
+        "qa_reverse_types": [
+          "cause",
+          "trigger",
+          "supersede"
+        ],
+        "include_temporal_neighbors": false,
+        "v201_compat": false,
+        "fts_max_terms": 64,
+        "default_year": 2026,
+        "lexical_full_scan_limit": 500,
+        "min_bigram": 6,
+        "lexical_relaxed_gate": false,
+        "enable_chunk_injection": true,
+        "enable_chunk_retrieval": true,
+        "chunk_top_k": 4,
+        "chunk_max_chars": 420,
+        "chunk_privacy_filter": true,
+        "enable_state_resolution": true,
+        "enable_intent_routing": false,
+        "privacy_enabled": true,
+        "privacy_require_names": false
+      },
+      "retrieval_metrics": {
+        "answerable_questions": 40,
+        "total_questions": 40,
+        "anchors_non_empty_count": 40,
+        "anchors_non_empty_rate": 1.0,
+        "mean_anchors_count": 4.4,
+        "mean_chain_edges": 1.825,
+        "doc_recall_at_5_mean": 0.925,
+        "doc_any_hit_at_5_count": 40,
+        "doc_any_hit_at_5_rate": 1.0,
+        "doc_any_hit_at_5_ci": [
+          0.912378,
+          1.0
+        ],
+        "anchors_at_1_count": 31,
+        "anchors_at_1_rate": 0.775,
+        "anchors_at_1_ci": [
+          0.624969,
+          0.876839
+        ],
+        "total_injected_chunks": 129,
+        "mean_injected_chunks": 3.225,
+        "total_filtered_chunks": 4,
+        "total_prompt_bytes": 155702,
+        "mean_prompt_bytes": 3892.6
+      },
+      "privacy_audit": {
+        "total_prompts_checked": 40,
+        "blocked_count": 1,
+        "blocked_rate": 0.025,
+        "blocked_qids": [
+          "T06"
+        ],
+        "filtered_chunks_count": 4
+      },
+      "rule_eval_summary": {
+        "total_questions": 40,
+        "available_count": 40,
+        "availability_rate": 1.0,
+        "cause_hit_count": 18,
+        "cause_hit_rate": 0.45,
+        "effect_hit_count": 18,
+        "effect_hit_rate": 0.45,
+        "evidence_hint_hit_count": 40,
+        "evidence_hint_hit_rate": 1.0,
+        "causal_correct_count": 18,
+        "causal_accuracy": 0.45,
+        "causal_accuracy_ci": [
+          0.307053,
+          0.601709
+        ],
+        "evidence_completeness": 1.0,
+        "qualified_rate_all": 0.45
+      },
+      "atomic_five_dim_summary": null,
+      "degradation_distribution": {
+        "no_chain": 6,
+        "none": 13,
+        "weak_only": 21
+      },
+      "intent_distribution": {
+        "none": 40
+      },
+      "by_question_type": {
+        "事实": {
+          "total": 16,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.8125,
+          "rule_effect_hit_rate": 0.8125,
+          "rule_causal_accuracy": 0.8125,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.6875
+        },
+        "因果更新": {
+          "total": 12,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.0,
+          "rule_effect_hit_rate": 0.0,
+          "rule_causal_accuracy": 0.0,
+          "doc_recall_at_5_mean": 0.8333,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.8333
+        },
+        "时间衰减": {
+          "total": 8,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.25,
+          "rule_effect_hit_rate": 0.25,
+          "rule_causal_accuracy": 0.25,
+          "doc_recall_at_5_mean": 0.875,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 1.0
+        },
+        "纠错": {
+          "total": 4,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.75,
+          "rule_effect_hit_rate": 0.75,
+          "rule_causal_accuracy": 0.75,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.5
+        }
+      }
+    },
+    "FULL": {
+      "arm_id": "FULL",
+      "direction": "forward",
+      "label": "v2.1 完整默认配置 (1A+1B+1C+1D)",
+      "control_scope_note": "1A+1B+1C+1D 全开（v2.1 新默认配置），挂载原文切片。",
+      "chunk_mount": {
+        "mode": "readonly_corpus",
+        "mounted_hashes": 27,
+        "mounted_chunks": 32,
+        "db_source_chunks": 0
+      },
+      "settings": {
+        "db_path": "ephemeral://c01.db",
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "llm_max_tokens": 1024,
+        "llm_temperature": 0.2,
+        "embedding_model": null,
+        "conf_gate": 0.6,
+        "allow_weak_expand": false,
+        "anchor_k": 5,
+        "max_hops": 3,
+        "reverse_enabled": true,
+        "qa_reverse_types": [
+          "cause",
+          "trigger",
+          "supersede"
+        ],
+        "include_temporal_neighbors": false,
+        "v201_compat": false,
+        "fts_max_terms": 64,
+        "default_year": 2026,
+        "lexical_full_scan_limit": 500,
+        "min_bigram": 6,
+        "lexical_relaxed_gate": false,
+        "enable_chunk_injection": true,
+        "enable_chunk_retrieval": true,
+        "chunk_top_k": 4,
+        "chunk_max_chars": 420,
+        "chunk_privacy_filter": true,
+        "enable_state_resolution": true,
+        "enable_intent_routing": true,
+        "privacy_enabled": true,
+        "privacy_require_names": false
+      },
+      "retrieval_metrics": {
+        "answerable_questions": 40,
+        "total_questions": 40,
+        "anchors_non_empty_count": 40,
+        "anchors_non_empty_rate": 1.0,
+        "mean_anchors_count": 4.4,
+        "mean_chain_edges": 1.825,
+        "doc_recall_at_5_mean": 0.925,
+        "doc_any_hit_at_5_count": 40,
+        "doc_any_hit_at_5_rate": 1.0,
+        "doc_any_hit_at_5_ci": [
+          0.912378,
+          1.0
+        ],
+        "anchors_at_1_count": 31,
+        "anchors_at_1_rate": 0.775,
+        "anchors_at_1_ci": [
+          0.624969,
+          0.876839
+        ],
+        "total_injected_chunks": 129,
+        "mean_injected_chunks": 3.225,
+        "total_filtered_chunks": 4,
+        "total_prompt_bytes": 166053,
+        "mean_prompt_bytes": 4151.3
+      },
+      "privacy_audit": {
+        "total_prompts_checked": 40,
+        "blocked_count": 1,
+        "blocked_rate": 0.025,
+        "blocked_qids": [
+          "T06"
+        ],
+        "filtered_chunks_count": 4
+      },
+      "rule_eval_summary": {
+        "total_questions": 40,
+        "available_count": 40,
+        "availability_rate": 1.0,
+        "cause_hit_count": 20,
+        "cause_hit_rate": 0.5,
+        "effect_hit_count": 20,
+        "effect_hit_rate": 0.5,
+        "evidence_hint_hit_count": 40,
+        "evidence_hint_hit_rate": 1.0,
+        "causal_correct_count": 20,
+        "causal_accuracy": 0.5,
+        "causal_accuracy_ci": [
+          0.351995,
+          0.648005
+        ],
+        "evidence_completeness": 1.0,
+        "qualified_rate_all": 0.5
+      },
+      "atomic_five_dim_summary": null,
+      "degradation_distribution": {
+        "no_chain": 6,
+        "none": 13,
+        "weak_only": 21
+      },
+      "intent_distribution": {
+        "causal_update": 13,
+        "correction": 3,
+        "fact_lookup": 19,
+        "temporal_state": 5
+      },
+      "by_question_type": {
+        "事实": {
+          "total": 16,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.8125,
+          "rule_effect_hit_rate": 0.8125,
+          "rule_causal_accuracy": 0.8125,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.6875
+        },
+        "因果更新": {
+          "total": 12,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.1667,
+          "rule_effect_hit_rate": 0.1667,
+          "rule_causal_accuracy": 0.1667,
+          "doc_recall_at_5_mean": 0.8333,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.8333
+        },
+        "时间衰减": {
+          "total": 8,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.25,
+          "rule_effect_hit_rate": 0.25,
+          "rule_causal_accuracy": 0.25,
+          "doc_recall_at_5_mean": 0.875,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 1.0
+        },
+        "纠错": {
+          "total": 4,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.75,
+          "rule_effect_hit_rate": 0.75,
+          "rule_causal_accuracy": 0.75,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.5
+        }
+      }
+    },
+    "FULL-1A": {
+      "arm_id": "FULL-1A",
+      "direction": "leave_one_out",
+      "label": "留一消融：FULL 回退可配置 1A 参数",
+      "control_scope_note": "冻结 src/jvs/ 下通过公开 JVSSettings 显式回退 fts_max_terms=24 与 lexical_full_scan_limit=100000（关闭候选池限流）；与 v201_compat=False 耦合的 extract_keywords 分层配额、FTS 优先级采样、词面边界分权与 ts='unknown' 内嵌日期解析无独立关闭开关而保持开启，需结合 +1A vs v201_compat 联合解读。",
+      "chunk_mount": {
+        "mode": "readonly_corpus",
+        "mounted_hashes": 27,
+        "mounted_chunks": 32,
+        "db_source_chunks": 0
+      },
+      "settings": {
+        "db_path": "ephemeral://c01.db",
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "llm_max_tokens": 1024,
+        "llm_temperature": 0.2,
+        "embedding_model": null,
+        "conf_gate": 0.6,
+        "allow_weak_expand": false,
+        "anchor_k": 5,
+        "max_hops": 3,
+        "reverse_enabled": true,
+        "qa_reverse_types": [
+          "cause",
+          "trigger",
+          "supersede"
+        ],
+        "include_temporal_neighbors": false,
+        "v201_compat": false,
+        "fts_max_terms": 24,
+        "default_year": 2026,
+        "lexical_full_scan_limit": 100000,
+        "min_bigram": 6,
+        "lexical_relaxed_gate": false,
+        "enable_chunk_injection": true,
+        "enable_chunk_retrieval": true,
+        "chunk_top_k": 4,
+        "chunk_max_chars": 420,
+        "chunk_privacy_filter": true,
+        "enable_state_resolution": true,
+        "enable_intent_routing": true,
+        "privacy_enabled": true,
+        "privacy_require_names": false
+      },
+      "retrieval_metrics": {
+        "answerable_questions": 40,
+        "total_questions": 40,
+        "anchors_non_empty_count": 40,
+        "anchors_non_empty_rate": 1.0,
+        "mean_anchors_count": 4.4,
+        "mean_chain_edges": 1.825,
+        "doc_recall_at_5_mean": 0.925,
+        "doc_any_hit_at_5_count": 40,
+        "doc_any_hit_at_5_rate": 1.0,
+        "doc_any_hit_at_5_ci": [
+          0.912378,
+          1.0
+        ],
+        "anchors_at_1_count": 31,
+        "anchors_at_1_rate": 0.775,
+        "anchors_at_1_ci": [
+          0.624969,
+          0.876839
+        ],
+        "total_injected_chunks": 129,
+        "mean_injected_chunks": 3.225,
+        "total_filtered_chunks": 4,
+        "total_prompt_bytes": 166053,
+        "mean_prompt_bytes": 4151.3
+      },
+      "privacy_audit": {
+        "total_prompts_checked": 40,
+        "blocked_count": 1,
+        "blocked_rate": 0.025,
+        "blocked_qids": [
+          "T06"
+        ],
+        "filtered_chunks_count": 4
+      },
+      "rule_eval_summary": {
+        "total_questions": 40,
+        "available_count": 40,
+        "availability_rate": 1.0,
+        "cause_hit_count": 20,
+        "cause_hit_rate": 0.5,
+        "effect_hit_count": 20,
+        "effect_hit_rate": 0.5,
+        "evidence_hint_hit_count": 40,
+        "evidence_hint_hit_rate": 1.0,
+        "causal_correct_count": 20,
+        "causal_accuracy": 0.5,
+        "causal_accuracy_ci": [
+          0.351995,
+          0.648005
+        ],
+        "evidence_completeness": 1.0,
+        "qualified_rate_all": 0.5
+      },
+      "atomic_five_dim_summary": null,
+      "degradation_distribution": {
+        "no_chain": 6,
+        "none": 13,
+        "weak_only": 21
+      },
+      "intent_distribution": {
+        "causal_update": 13,
+        "correction": 3,
+        "fact_lookup": 19,
+        "temporal_state": 5
+      },
+      "by_question_type": {
+        "事实": {
+          "total": 16,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.8125,
+          "rule_effect_hit_rate": 0.8125,
+          "rule_causal_accuracy": 0.8125,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.6875
+        },
+        "因果更新": {
+          "total": 12,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.1667,
+          "rule_effect_hit_rate": 0.1667,
+          "rule_causal_accuracy": 0.1667,
+          "doc_recall_at_5_mean": 0.8333,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.8333
+        },
+        "时间衰减": {
+          "total": 8,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.25,
+          "rule_effect_hit_rate": 0.25,
+          "rule_causal_accuracy": 0.25,
+          "doc_recall_at_5_mean": 0.875,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 1.0
+        },
+        "纠错": {
+          "total": 4,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.75,
+          "rule_effect_hit_rate": 0.75,
+          "rule_causal_accuracy": 0.75,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.5
+        }
+      }
+    },
+    "FULL-1B": {
+      "arm_id": "FULL-1B",
+      "direction": "leave_one_out",
+      "label": "留一消融：FULL 移除 1B 原文切片",
+      "control_scope_note": "关闭 enable_chunk_retrieval/enable_chunk_injection 且不挂载原文切片，保留 1A+1C+1D。",
+      "chunk_mount": {
+        "mode": "none",
+        "mounted_hashes": 0,
+        "mounted_chunks": 0,
+        "db_source_chunks": 0
+      },
+      "settings": {
+        "db_path": "ephemeral://c01.db",
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "llm_max_tokens": 1024,
+        "llm_temperature": 0.2,
+        "embedding_model": null,
+        "conf_gate": 0.6,
+        "allow_weak_expand": false,
+        "anchor_k": 5,
+        "max_hops": 3,
+        "reverse_enabled": true,
+        "qa_reverse_types": [
+          "cause",
+          "trigger",
+          "supersede"
+        ],
+        "include_temporal_neighbors": false,
+        "v201_compat": false,
+        "fts_max_terms": 64,
+        "default_year": 2026,
+        "lexical_full_scan_limit": 500,
+        "min_bigram": 6,
+        "lexical_relaxed_gate": false,
+        "enable_chunk_injection": false,
+        "enable_chunk_retrieval": false,
+        "chunk_top_k": 4,
+        "chunk_max_chars": 420,
+        "chunk_privacy_filter": true,
+        "enable_state_resolution": true,
+        "enable_intent_routing": true,
+        "privacy_enabled": true,
+        "privacy_require_names": false
+      },
+      "retrieval_metrics": {
+        "answerable_questions": 40,
+        "total_questions": 40,
+        "anchors_non_empty_count": 39,
+        "anchors_non_empty_rate": 0.975,
+        "mean_anchors_count": 3.6,
+        "mean_chain_edges": 1.5,
+        "doc_recall_at_5_mean": 0.9,
+        "doc_any_hit_at_5_count": 39,
+        "doc_any_hit_at_5_rate": 0.975,
+        "doc_any_hit_at_5_ci": [
+          0.871186,
+          0.995573
+        ],
+        "anchors_at_1_count": 28,
+        "anchors_at_1_rate": 0.7,
+        "anchors_at_1_ci": [
+          0.5457,
+          0.819252
+        ],
+        "total_injected_chunks": 0,
+        "mean_injected_chunks": 0.0,
+        "total_filtered_chunks": 0,
+        "total_prompt_bytes": 86837,
+        "mean_prompt_bytes": 2170.9
+      },
+      "privacy_audit": {
+        "total_prompts_checked": 40,
+        "blocked_count": 1,
+        "blocked_rate": 0.025,
+        "blocked_qids": [
+          "T06"
+        ],
+        "filtered_chunks_count": 0
+      },
+      "rule_eval_summary": {
+        "total_questions": 40,
+        "available_count": 39,
+        "availability_rate": 0.975,
+        "cause_hit_count": 10,
+        "cause_hit_rate": 0.25,
+        "effect_hit_count": 10,
+        "effect_hit_rate": 0.25,
+        "evidence_hint_hit_count": 39,
+        "evidence_hint_hit_rate": 0.975,
+        "causal_correct_count": 10,
+        "causal_accuracy": 0.25,
+        "causal_accuracy_ci": [
+          0.141871,
+          0.40194
+        ],
+        "evidence_completeness": 0.975,
+        "qualified_rate_all": 0.25
+      },
+      "atomic_five_dim_summary": null,
+      "degradation_distribution": {
+        "no_chain": 8,
+        "none": 11,
+        "weak_only": 21
+      },
+      "intent_distribution": {
+        "causal_update": 13,
+        "correction": 3,
+        "fact_lookup": 19,
+        "temporal_state": 5
+      },
+      "by_question_type": {
+        "事实": {
+          "total": 16,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.5,
+          "rule_effect_hit_rate": 0.5,
+          "rule_causal_accuracy": 0.5,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.75
+        },
+        "因果更新": {
+          "total": 12,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.0,
+          "rule_effect_hit_rate": 0.0,
+          "rule_causal_accuracy": 0.0,
+          "doc_recall_at_5_mean": 0.8333,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.5
+        },
+        "时间衰减": {
+          "total": 8,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.125,
+          "rule_effect_hit_rate": 0.125,
+          "rule_causal_accuracy": 0.125,
+          "doc_recall_at_5_mean": 0.875,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 1.0
+        },
+        "纠错": {
+          "total": 4,
+          "available_rate": 0.75,
+          "rule_cause_hit_rate": 0.25,
+          "rule_effect_hit_rate": 0.25,
+          "rule_causal_accuracy": 0.25,
+          "doc_recall_at_5_mean": 0.75,
+          "doc_any_hit_at_5_rate": 0.75,
+          "anchors_at_1_rate": 0.5
+        }
+      }
+    },
+    "FULL-1C": {
+      "arm_id": "FULL-1C",
+      "direction": "leave_one_out",
+      "label": "留一消融：FULL 移除 1C 时序消歧",
+      "control_scope_note": "关闭 enable_state_resolution 且 qa_reverse_types 回退为 (cause, trigger)，保留 1A+1B+1D。",
+      "chunk_mount": {
+        "mode": "readonly_corpus",
+        "mounted_hashes": 27,
+        "mounted_chunks": 32,
+        "db_source_chunks": 0
+      },
+      "settings": {
+        "db_path": "ephemeral://c01.db",
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "llm_max_tokens": 1024,
+        "llm_temperature": 0.2,
+        "embedding_model": null,
+        "conf_gate": 0.6,
+        "allow_weak_expand": false,
+        "anchor_k": 5,
+        "max_hops": 3,
+        "reverse_enabled": true,
+        "qa_reverse_types": [
+          "cause",
+          "trigger"
+        ],
+        "include_temporal_neighbors": false,
+        "v201_compat": false,
+        "fts_max_terms": 64,
+        "default_year": 2026,
+        "lexical_full_scan_limit": 500,
+        "min_bigram": 6,
+        "lexical_relaxed_gate": false,
+        "enable_chunk_injection": true,
+        "enable_chunk_retrieval": true,
+        "chunk_top_k": 4,
+        "chunk_max_chars": 420,
+        "chunk_privacy_filter": true,
+        "enable_state_resolution": false,
+        "enable_intent_routing": true,
+        "privacy_enabled": true,
+        "privacy_require_names": false
+      },
+      "retrieval_metrics": {
+        "answerable_questions": 40,
+        "total_questions": 40,
+        "anchors_non_empty_count": 40,
+        "anchors_non_empty_rate": 1.0,
+        "mean_anchors_count": 4.4,
+        "mean_chain_edges": 1.55,
+        "doc_recall_at_5_mean": 0.925,
+        "doc_any_hit_at_5_count": 40,
+        "doc_any_hit_at_5_rate": 1.0,
+        "doc_any_hit_at_5_ci": [
+          0.912378,
+          1.0
+        ],
+        "anchors_at_1_count": 31,
+        "anchors_at_1_rate": 0.775,
+        "anchors_at_1_ci": [
+          0.624969,
+          0.876839
+        ],
+        "total_injected_chunks": 127,
+        "mean_injected_chunks": 3.175,
+        "total_filtered_chunks": 4,
+        "total_prompt_bytes": 145789,
+        "mean_prompt_bytes": 3644.7
+      },
+      "privacy_audit": {
+        "total_prompts_checked": 40,
+        "blocked_count": 1,
+        "blocked_rate": 0.025,
+        "blocked_qids": [
+          "T06"
+        ],
+        "filtered_chunks_count": 4
+      },
+      "rule_eval_summary": {
+        "total_questions": 40,
+        "available_count": 40,
+        "availability_rate": 1.0,
+        "cause_hit_count": 20,
+        "cause_hit_rate": 0.5,
+        "effect_hit_count": 20,
+        "effect_hit_rate": 0.5,
+        "evidence_hint_hit_count": 40,
+        "evidence_hint_hit_rate": 1.0,
+        "causal_correct_count": 20,
+        "causal_accuracy": 0.5,
+        "causal_accuracy_ci": [
+          0.351995,
+          0.648005
+        ],
+        "evidence_completeness": 1.0,
+        "qualified_rate_all": 0.5
+      },
+      "atomic_five_dim_summary": null,
+      "degradation_distribution": {
+        "no_chain": 12,
+        "none": 6,
+        "weak_only": 22
+      },
+      "intent_distribution": {
+        "causal_update": 13,
+        "correction": 3,
+        "fact_lookup": 19,
+        "temporal_state": 5
+      },
+      "by_question_type": {
+        "事实": {
+          "total": 16,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.8125,
+          "rule_effect_hit_rate": 0.8125,
+          "rule_causal_accuracy": 0.8125,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.6875
+        },
+        "因果更新": {
+          "total": 12,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.1667,
+          "rule_effect_hit_rate": 0.1667,
+          "rule_causal_accuracy": 0.1667,
+          "doc_recall_at_5_mean": 0.8333,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.8333
+        },
+        "时间衰减": {
+          "total": 8,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.25,
+          "rule_effect_hit_rate": 0.25,
+          "rule_causal_accuracy": 0.25,
+          "doc_recall_at_5_mean": 0.875,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 1.0
+        },
+        "纠错": {
+          "total": 4,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.75,
+          "rule_effect_hit_rate": 0.75,
+          "rule_causal_accuracy": 0.75,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.5
+        }
+      }
+    },
+    "FULL-1D": {
+      "arm_id": "FULL-1D",
+      "direction": "leave_one_out",
+      "label": "留一消融：FULL 移除 1D 意图路由",
+      "control_scope_note": "关闭 enable_intent_routing，保留 1A+1B+1C。",
+      "chunk_mount": {
+        "mode": "readonly_corpus",
+        "mounted_hashes": 27,
+        "mounted_chunks": 32,
+        "db_source_chunks": 0
+      },
+      "settings": {
+        "db_path": "ephemeral://c01.db",
+        "llm_provider": "openai",
+        "llm_model": "gpt-4o-mini",
+        "llm_max_tokens": 1024,
+        "llm_temperature": 0.2,
+        "embedding_model": null,
+        "conf_gate": 0.6,
+        "allow_weak_expand": false,
+        "anchor_k": 5,
+        "max_hops": 3,
+        "reverse_enabled": true,
+        "qa_reverse_types": [
+          "cause",
+          "trigger",
+          "supersede"
+        ],
+        "include_temporal_neighbors": false,
+        "v201_compat": false,
+        "fts_max_terms": 64,
+        "default_year": 2026,
+        "lexical_full_scan_limit": 500,
+        "min_bigram": 6,
+        "lexical_relaxed_gate": false,
+        "enable_chunk_injection": true,
+        "enable_chunk_retrieval": true,
+        "chunk_top_k": 4,
+        "chunk_max_chars": 420,
+        "chunk_privacy_filter": true,
+        "enable_state_resolution": true,
+        "enable_intent_routing": false,
+        "privacy_enabled": true,
+        "privacy_require_names": false
+      },
+      "retrieval_metrics": {
+        "answerable_questions": 40,
+        "total_questions": 40,
+        "anchors_non_empty_count": 40,
+        "anchors_non_empty_rate": 1.0,
+        "mean_anchors_count": 4.4,
+        "mean_chain_edges": 1.825,
+        "doc_recall_at_5_mean": 0.925,
+        "doc_any_hit_at_5_count": 40,
+        "doc_any_hit_at_5_rate": 1.0,
+        "doc_any_hit_at_5_ci": [
+          0.912378,
+          1.0
+        ],
+        "anchors_at_1_count": 31,
+        "anchors_at_1_rate": 0.775,
+        "anchors_at_1_ci": [
+          0.624969,
+          0.876839
+        ],
+        "total_injected_chunks": 129,
+        "mean_injected_chunks": 3.225,
+        "total_filtered_chunks": 4,
+        "total_prompt_bytes": 155702,
+        "mean_prompt_bytes": 3892.6
+      },
+      "privacy_audit": {
+        "total_prompts_checked": 40,
+        "blocked_count": 1,
+        "blocked_rate": 0.025,
+        "blocked_qids": [
+          "T06"
+        ],
+        "filtered_chunks_count": 4
+      },
+      "rule_eval_summary": {
+        "total_questions": 40,
+        "available_count": 40,
+        "availability_rate": 1.0,
+        "cause_hit_count": 18,
+        "cause_hit_rate": 0.45,
+        "effect_hit_count": 18,
+        "effect_hit_rate": 0.45,
+        "evidence_hint_hit_count": 40,
+        "evidence_hint_hit_rate": 1.0,
+        "causal_correct_count": 18,
+        "causal_accuracy": 0.45,
+        "causal_accuracy_ci": [
+          0.307053,
+          0.601709
+        ],
+        "evidence_completeness": 1.0,
+        "qualified_rate_all": 0.45
+      },
+      "atomic_five_dim_summary": null,
+      "degradation_distribution": {
+        "no_chain": 6,
+        "none": 13,
+        "weak_only": 21
+      },
+      "intent_distribution": {
+        "none": 40
+      },
+      "by_question_type": {
+        "事实": {
+          "total": 16,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.8125,
+          "rule_effect_hit_rate": 0.8125,
+          "rule_causal_accuracy": 0.8125,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.6875
+        },
+        "因果更新": {
+          "total": 12,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.0,
+          "rule_effect_hit_rate": 0.0,
+          "rule_causal_accuracy": 0.0,
+          "doc_recall_at_5_mean": 0.8333,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.8333
+        },
+        "时间衰减": {
+          "total": 8,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.25,
+          "rule_effect_hit_rate": 0.25,
+          "rule_causal_accuracy": 0.25,
+          "doc_recall_at_5_mean": 0.875,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 1.0
+        },
+        "纠错": {
+          "total": 4,
+          "available_rate": 1.0,
+          "rule_cause_hit_rate": 0.75,
+          "rule_effect_hit_rate": 0.75,
+          "rule_causal_accuracy": 0.75,
+          "doc_recall_at_5_mean": 1.0,
+          "doc_any_hit_at_5_rate": 1.0,
+          "anchors_at_1_rate": 0.5
+        }
+      }
+    }
+  },
+  "paired_vs_v201_compat": {
+    "+1A": {
+      "baseline_arm": "v201_compat",
+      "candidate_arm": "+1A",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 38,
+          "candidate_hits": 39,
+          "baseline_rate": 0.95,
+          "candidate_rate": 0.975,
+          "delta_p": 0.025,
+          "delta_pp": 2.5,
+          "net_gain": 1,
+          "contingency": {
+            "n11": 38,
+            "n10": 1,
+            "n01": 0,
+            "n00": 1
+          },
+          "newcombe_95ci": [
+            -0.072993,
+            0.134965
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 33,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.825,
+          "delta_p": -0.025,
+          "delta_pp": -2.5,
+          "net_gain": -1,
+          "contingency": {
+            "n11": 33,
+            "n10": 0,
+            "n01": 1,
+            "n00": 6
+          },
+          "newcombe_95ci": [
+            -0.116487,
+            0.060227
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 28,
+          "candidate_hits": 28,
+          "baseline_rate": 0.7,
+          "candidate_rate": 0.7,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 27,
+            "n10": 1,
+            "n01": 1,
+            "n00": 11
+          },
+          "newcombe_95ci": [
+            -0.088318,
+            0.088318
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 9,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.225,
+          "delta_p": 0.025,
+          "delta_pp": 2.5,
+          "net_gain": 1,
+          "contingency": {
+            "n11": 7,
+            "n10": 2,
+            "n01": 1,
+            "n00": 30
+          },
+          "newcombe_95ci": [
+            -0.079905,
+            0.132153
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 9,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.225,
+          "delta_p": 0.025,
+          "delta_pp": 2.5,
+          "net_gain": 1,
+          "contingency": {
+            "n11": 7,
+            "n10": 2,
+            "n01": 1,
+            "n00": 30
+          },
+          "newcombe_95ci": [
+            -0.079905,
+            0.132153
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 9,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.225,
+          "delta_p": 0.025,
+          "delta_pp": 2.5,
+          "net_gain": 1,
+          "contingency": {
+            "n11": 7,
+            "n10": 2,
+            "n01": 1,
+            "n00": 30
+          },
+          "newcombe_95ci": [
+            -0.079905,
+            0.132153
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.9,
+          "candidate_mean": 0.9,
+          "delta_mean": 0.0,
+          "delta_pp": 0.0,
+          "improved_qids": 1,
+          "regressed_qids": 1,
+          "tied_qids": 38
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 63993,
+          "candidate_total": 65281,
+          "delta_total": 1288,
+          "delta_pct": 2.01,
+          "baseline_mean": 1599.8,
+          "candidate_mean": 1632.0,
+          "delta_mean": 32.2
+        }
+      }
+    },
+    "+1A_mb_relaxed": {
+      "baseline_arm": "v201_compat",
+      "candidate_arm": "+1A_mb_relaxed",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 38,
+          "candidate_hits": 39,
+          "baseline_rate": 0.95,
+          "candidate_rate": 0.975,
+          "delta_p": 0.025,
+          "delta_pp": 2.5,
+          "net_gain": 1,
+          "contingency": {
+            "n11": 38,
+            "n10": 1,
+            "n01": 0,
+            "n00": 1
+          },
+          "newcombe_95ci": [
+            -0.072993,
+            0.134965
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 33,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.825,
+          "delta_p": -0.025,
+          "delta_pp": -2.5,
+          "net_gain": -1,
+          "contingency": {
+            "n11": 33,
+            "n10": 0,
+            "n01": 1,
+            "n00": 6
+          },
+          "newcombe_95ci": [
+            -0.116487,
+            0.060227
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 28,
+          "candidate_hits": 28,
+          "baseline_rate": 0.7,
+          "candidate_rate": 0.7,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 27,
+            "n10": 1,
+            "n01": 1,
+            "n00": 11
+          },
+          "newcombe_95ci": [
+            -0.088318,
+            0.088318
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 9,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.225,
+          "delta_p": 0.025,
+          "delta_pp": 2.5,
+          "net_gain": 1,
+          "contingency": {
+            "n11": 7,
+            "n10": 2,
+            "n01": 1,
+            "n00": 30
+          },
+          "newcombe_95ci": [
+            -0.079905,
+            0.132153
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 9,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.225,
+          "delta_p": 0.025,
+          "delta_pp": 2.5,
+          "net_gain": 1,
+          "contingency": {
+            "n11": 7,
+            "n10": 2,
+            "n01": 1,
+            "n00": 30
+          },
+          "newcombe_95ci": [
+            -0.079905,
+            0.132153
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 9,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.225,
+          "delta_p": 0.025,
+          "delta_pp": 2.5,
+          "net_gain": 1,
+          "contingency": {
+            "n11": 7,
+            "n10": 2,
+            "n01": 1,
+            "n00": 30
+          },
+          "newcombe_95ci": [
+            -0.079905,
+            0.132153
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.9,
+          "candidate_mean": 0.9,
+          "delta_mean": 0.0,
+          "delta_pp": 0.0,
+          "improved_qids": 1,
+          "regressed_qids": 1,
+          "tied_qids": 38
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 63993,
+          "candidate_total": 65281,
+          "delta_total": 1288,
+          "delta_pct": 2.01,
+          "baseline_mean": 1599.8,
+          "candidate_mean": 1632.0,
+          "delta_mean": 32.2
+        }
+      }
+    },
+    "+1A+1B": {
+      "baseline_arm": "v201_compat",
+      "candidate_arm": "+1A+1B",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 38,
+          "candidate_hits": 40,
+          "baseline_rate": 0.95,
+          "candidate_rate": 1.0,
+          "delta_p": 0.05,
+          "delta_pp": 5.0,
+          "net_gain": 2,
+          "contingency": {
+            "n11": 38,
+            "n10": 2,
+            "n01": 0,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.044797,
+            0.165039
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 34,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.85,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 33,
+            "n10": 1,
+            "n01": 1,
+            "n00": 5
+          },
+          "newcombe_95ci": [
+            -0.101654,
+            0.101654
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 28,
+          "candidate_hits": 31,
+          "baseline_rate": 0.7,
+          "candidate_rate": 0.775,
+          "delta_p": 0.075,
+          "delta_pp": 7.5,
+          "net_gain": 3,
+          "contingency": {
+            "n11": 26,
+            "n10": 5,
+            "n01": 2,
+            "n00": 7
+          },
+          "newcombe_95ci": [
+            -0.062717,
+            0.2113
+          ],
+          "mcnemar_exact_p": 0.453125,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 17,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.425,
+          "delta_p": 0.225,
+          "delta_pp": 22.5,
+          "net_gain": 9,
+          "contingency": {
+            "n11": 7,
+            "n10": 10,
+            "n01": 1,
+            "n00": 22
+          },
+          "newcombe_95ci": [
+            0.066357,
+            0.370093
+          ],
+          "mcnemar_exact_p": 0.011719,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 17,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.425,
+          "delta_p": 0.225,
+          "delta_pp": 22.5,
+          "net_gain": 9,
+          "contingency": {
+            "n11": 7,
+            "n10": 10,
+            "n01": 1,
+            "n00": 22
+          },
+          "newcombe_95ci": [
+            0.066357,
+            0.370093
+          ],
+          "mcnemar_exact_p": 0.011719,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 17,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.425,
+          "delta_p": 0.225,
+          "delta_pp": 22.5,
+          "net_gain": 9,
+          "contingency": {
+            "n11": 7,
+            "n10": 10,
+            "n01": 1,
+            "n00": 22
+          },
+          "newcombe_95ci": [
+            0.066357,
+            0.370093
+          ],
+          "mcnemar_exact_p": 0.011719,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.9,
+          "candidate_mean": 0.925,
+          "delta_mean": 0.025,
+          "delta_pp": 2.5,
+          "improved_qids": 2,
+          "regressed_qids": 1,
+          "tied_qids": 37
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 63993,
+          "candidate_total": 135438,
+          "delta_total": 71445,
+          "delta_pct": 111.65,
+          "baseline_mean": 1599.8,
+          "candidate_mean": 3385.9,
+          "delta_mean": 1786.1
+        }
+      }
+    },
+    "+1A+1B+1C": {
+      "baseline_arm": "v201_compat",
+      "candidate_arm": "+1A+1B+1C",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 38,
+          "candidate_hits": 40,
+          "baseline_rate": 0.95,
+          "candidate_rate": 1.0,
+          "delta_p": 0.05,
+          "delta_pp": 5.0,
+          "net_gain": 2,
+          "contingency": {
+            "n11": 38,
+            "n10": 2,
+            "n01": 0,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.044797,
+            0.165039
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 34,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.85,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 33,
+            "n10": 1,
+            "n01": 1,
+            "n00": 5
+          },
+          "newcombe_95ci": [
+            -0.101654,
+            0.101654
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 28,
+          "candidate_hits": 31,
+          "baseline_rate": 0.7,
+          "candidate_rate": 0.775,
+          "delta_p": 0.075,
+          "delta_pp": 7.5,
+          "net_gain": 3,
+          "contingency": {
+            "n11": 26,
+            "n10": 5,
+            "n01": 2,
+            "n00": 7
+          },
+          "newcombe_95ci": [
+            -0.062717,
+            0.2113
+          ],
+          "mcnemar_exact_p": 0.453125,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 18,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.45,
+          "delta_p": 0.25,
+          "delta_pp": 25.0,
+          "net_gain": 10,
+          "contingency": {
+            "n11": 8,
+            "n10": 10,
+            "n01": 0,
+            "n00": 22
+          },
+          "newcombe_95ci": [
+            0.103234,
+            0.383857
+          ],
+          "mcnemar_exact_p": 0.001953,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 18,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.45,
+          "delta_p": 0.25,
+          "delta_pp": 25.0,
+          "net_gain": 10,
+          "contingency": {
+            "n11": 8,
+            "n10": 10,
+            "n01": 0,
+            "n00": 22
+          },
+          "newcombe_95ci": [
+            0.103234,
+            0.383857
+          ],
+          "mcnemar_exact_p": 0.001953,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 18,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.45,
+          "delta_p": 0.25,
+          "delta_pp": 25.0,
+          "net_gain": 10,
+          "contingency": {
+            "n11": 8,
+            "n10": 10,
+            "n01": 0,
+            "n00": 22
+          },
+          "newcombe_95ci": [
+            0.103234,
+            0.383857
+          ],
+          "mcnemar_exact_p": 0.001953,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.9,
+          "candidate_mean": 0.925,
+          "delta_mean": 0.025,
+          "delta_pp": 2.5,
+          "improved_qids": 2,
+          "regressed_qids": 1,
+          "tied_qids": 37
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 63993,
+          "candidate_total": 155702,
+          "delta_total": 91709,
+          "delta_pct": 143.31,
+          "baseline_mean": 1599.8,
+          "candidate_mean": 3892.6,
+          "delta_mean": 2292.7
+        }
+      }
+    },
+    "FULL": {
+      "baseline_arm": "v201_compat",
+      "candidate_arm": "FULL",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 38,
+          "candidate_hits": 40,
+          "baseline_rate": 0.95,
+          "candidate_rate": 1.0,
+          "delta_p": 0.05,
+          "delta_pp": 5.0,
+          "net_gain": 2,
+          "contingency": {
+            "n11": 38,
+            "n10": 2,
+            "n01": 0,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.044797,
+            0.165039
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 34,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.85,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 33,
+            "n10": 1,
+            "n01": 1,
+            "n00": 5
+          },
+          "newcombe_95ci": [
+            -0.101654,
+            0.101654
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 28,
+          "candidate_hits": 31,
+          "baseline_rate": 0.7,
+          "candidate_rate": 0.775,
+          "delta_p": 0.075,
+          "delta_pp": 7.5,
+          "net_gain": 3,
+          "contingency": {
+            "n11": 26,
+            "n10": 5,
+            "n01": 2,
+            "n00": 7
+          },
+          "newcombe_95ci": [
+            -0.062717,
+            0.2113
+          ],
+          "mcnemar_exact_p": 0.453125,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 20,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.5,
+          "delta_p": 0.3,
+          "delta_pp": 30.0,
+          "net_gain": 12,
+          "contingency": {
+            "n11": 8,
+            "n10": 12,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            0.143246,
+            0.436483
+          ],
+          "mcnemar_exact_p": 0.000488,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 20,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.5,
+          "delta_p": 0.3,
+          "delta_pp": 30.0,
+          "net_gain": 12,
+          "contingency": {
+            "n11": 8,
+            "n10": 12,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            0.143246,
+            0.436483
+          ],
+          "mcnemar_exact_p": 0.000488,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 20,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.5,
+          "delta_p": 0.3,
+          "delta_pp": 30.0,
+          "net_gain": 12,
+          "contingency": {
+            "n11": 8,
+            "n10": 12,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            0.143246,
+            0.436483
+          ],
+          "mcnemar_exact_p": 0.000488,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.9,
+          "candidate_mean": 0.925,
+          "delta_mean": 0.025,
+          "delta_pp": 2.5,
+          "improved_qids": 2,
+          "regressed_qids": 1,
+          "tied_qids": 37
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 63993,
+          "candidate_total": 166053,
+          "delta_total": 102060,
+          "delta_pct": 159.49,
+          "baseline_mean": 1599.8,
+          "candidate_mean": 4151.3,
+          "delta_mean": 2551.5
+        }
+      }
+    },
+    "FULL-1A": {
+      "baseline_arm": "v201_compat",
+      "candidate_arm": "FULL-1A",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 38,
+          "candidate_hits": 40,
+          "baseline_rate": 0.95,
+          "candidate_rate": 1.0,
+          "delta_p": 0.05,
+          "delta_pp": 5.0,
+          "net_gain": 2,
+          "contingency": {
+            "n11": 38,
+            "n10": 2,
+            "n01": 0,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.044797,
+            0.165039
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 34,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.85,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 33,
+            "n10": 1,
+            "n01": 1,
+            "n00": 5
+          },
+          "newcombe_95ci": [
+            -0.101654,
+            0.101654
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 28,
+          "candidate_hits": 31,
+          "baseline_rate": 0.7,
+          "candidate_rate": 0.775,
+          "delta_p": 0.075,
+          "delta_pp": 7.5,
+          "net_gain": 3,
+          "contingency": {
+            "n11": 26,
+            "n10": 5,
+            "n01": 2,
+            "n00": 7
+          },
+          "newcombe_95ci": [
+            -0.062717,
+            0.2113
+          ],
+          "mcnemar_exact_p": 0.453125,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 20,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.5,
+          "delta_p": 0.3,
+          "delta_pp": 30.0,
+          "net_gain": 12,
+          "contingency": {
+            "n11": 8,
+            "n10": 12,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            0.143246,
+            0.436483
+          ],
+          "mcnemar_exact_p": 0.000488,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 20,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.5,
+          "delta_p": 0.3,
+          "delta_pp": 30.0,
+          "net_gain": 12,
+          "contingency": {
+            "n11": 8,
+            "n10": 12,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            0.143246,
+            0.436483
+          ],
+          "mcnemar_exact_p": 0.000488,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 20,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.5,
+          "delta_p": 0.3,
+          "delta_pp": 30.0,
+          "net_gain": 12,
+          "contingency": {
+            "n11": 8,
+            "n10": 12,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            0.143246,
+            0.436483
+          ],
+          "mcnemar_exact_p": 0.000488,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.9,
+          "candidate_mean": 0.925,
+          "delta_mean": 0.025,
+          "delta_pp": 2.5,
+          "improved_qids": 2,
+          "regressed_qids": 1,
+          "tied_qids": 37
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 63993,
+          "candidate_total": 166053,
+          "delta_total": 102060,
+          "delta_pct": 159.49,
+          "baseline_mean": 1599.8,
+          "candidate_mean": 4151.3,
+          "delta_mean": 2551.5
+        }
+      }
+    },
+    "FULL-1B": {
+      "baseline_arm": "v201_compat",
+      "candidate_arm": "FULL-1B",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 38,
+          "candidate_hits": 39,
+          "baseline_rate": 0.95,
+          "candidate_rate": 0.975,
+          "delta_p": 0.025,
+          "delta_pp": 2.5,
+          "net_gain": 1,
+          "contingency": {
+            "n11": 38,
+            "n10": 1,
+            "n01": 0,
+            "n00": 1
+          },
+          "newcombe_95ci": [
+            -0.072993,
+            0.134965
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 33,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.825,
+          "delta_p": -0.025,
+          "delta_pp": -2.5,
+          "net_gain": -1,
+          "contingency": {
+            "n11": 33,
+            "n10": 0,
+            "n01": 1,
+            "n00": 6
+          },
+          "newcombe_95ci": [
+            -0.116487,
+            0.060227
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 28,
+          "candidate_hits": 28,
+          "baseline_rate": 0.7,
+          "candidate_rate": 0.7,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 27,
+            "n10": 1,
+            "n01": 1,
+            "n00": 11
+          },
+          "newcombe_95ci": [
+            -0.088318,
+            0.088318
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 10,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.25,
+          "delta_p": 0.05,
+          "delta_pp": 5.0,
+          "net_gain": 2,
+          "contingency": {
+            "n11": 8,
+            "n10": 2,
+            "n01": 0,
+            "n00": 30
+          },
+          "newcombe_95ci": [
+            -0.040192,
+            0.145881
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 10,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.25,
+          "delta_p": 0.05,
+          "delta_pp": 5.0,
+          "net_gain": 2,
+          "contingency": {
+            "n11": 8,
+            "n10": 2,
+            "n01": 0,
+            "n00": 30
+          },
+          "newcombe_95ci": [
+            -0.040192,
+            0.145881
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 10,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.25,
+          "delta_p": 0.05,
+          "delta_pp": 5.0,
+          "net_gain": 2,
+          "contingency": {
+            "n11": 8,
+            "n10": 2,
+            "n01": 0,
+            "n00": 30
+          },
+          "newcombe_95ci": [
+            -0.040192,
+            0.145881
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.9,
+          "candidate_mean": 0.9,
+          "delta_mean": 0.0,
+          "delta_pp": 0.0,
+          "improved_qids": 1,
+          "regressed_qids": 1,
+          "tied_qids": 38
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 63993,
+          "candidate_total": 86837,
+          "delta_total": 22844,
+          "delta_pct": 35.7,
+          "baseline_mean": 1599.8,
+          "candidate_mean": 2170.9,
+          "delta_mean": 571.1
+        }
+      }
+    },
+    "FULL-1C": {
+      "baseline_arm": "v201_compat",
+      "candidate_arm": "FULL-1C",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 38,
+          "candidate_hits": 40,
+          "baseline_rate": 0.95,
+          "candidate_rate": 1.0,
+          "delta_p": 0.05,
+          "delta_pp": 5.0,
+          "net_gain": 2,
+          "contingency": {
+            "n11": 38,
+            "n10": 2,
+            "n01": 0,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.044797,
+            0.165039
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 34,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.85,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 33,
+            "n10": 1,
+            "n01": 1,
+            "n00": 5
+          },
+          "newcombe_95ci": [
+            -0.101654,
+            0.101654
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 28,
+          "candidate_hits": 31,
+          "baseline_rate": 0.7,
+          "candidate_rate": 0.775,
+          "delta_p": 0.075,
+          "delta_pp": 7.5,
+          "net_gain": 3,
+          "contingency": {
+            "n11": 26,
+            "n10": 5,
+            "n01": 2,
+            "n00": 7
+          },
+          "newcombe_95ci": [
+            -0.062717,
+            0.2113
+          ],
+          "mcnemar_exact_p": 0.453125,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 20,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.5,
+          "delta_p": 0.3,
+          "delta_pp": 30.0,
+          "net_gain": 12,
+          "contingency": {
+            "n11": 8,
+            "n10": 12,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            0.143246,
+            0.436483
+          ],
+          "mcnemar_exact_p": 0.000488,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 20,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.5,
+          "delta_p": 0.3,
+          "delta_pp": 30.0,
+          "net_gain": 12,
+          "contingency": {
+            "n11": 8,
+            "n10": 12,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            0.143246,
+            0.436483
+          ],
+          "mcnemar_exact_p": 0.000488,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 20,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.5,
+          "delta_p": 0.3,
+          "delta_pp": 30.0,
+          "net_gain": 12,
+          "contingency": {
+            "n11": 8,
+            "n10": 12,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            0.143246,
+            0.436483
+          ],
+          "mcnemar_exact_p": 0.000488,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.9,
+          "candidate_mean": 0.925,
+          "delta_mean": 0.025,
+          "delta_pp": 2.5,
+          "improved_qids": 2,
+          "regressed_qids": 1,
+          "tied_qids": 37
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 63993,
+          "candidate_total": 145789,
+          "delta_total": 81796,
+          "delta_pct": 127.82,
+          "baseline_mean": 1599.8,
+          "candidate_mean": 3644.7,
+          "delta_mean": 2044.9
+        }
+      }
+    },
+    "FULL-1D": {
+      "baseline_arm": "v201_compat",
+      "candidate_arm": "FULL-1D",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 38,
+          "candidate_hits": 40,
+          "baseline_rate": 0.95,
+          "candidate_rate": 1.0,
+          "delta_p": 0.05,
+          "delta_pp": 5.0,
+          "net_gain": 2,
+          "contingency": {
+            "n11": 38,
+            "n10": 2,
+            "n01": 0,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.044797,
+            0.165039
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 34,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.85,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 33,
+            "n10": 1,
+            "n01": 1,
+            "n00": 5
+          },
+          "newcombe_95ci": [
+            -0.101654,
+            0.101654
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 28,
+          "candidate_hits": 31,
+          "baseline_rate": 0.7,
+          "candidate_rate": 0.775,
+          "delta_p": 0.075,
+          "delta_pp": 7.5,
+          "net_gain": 3,
+          "contingency": {
+            "n11": 26,
+            "n10": 5,
+            "n01": 2,
+            "n00": 7
+          },
+          "newcombe_95ci": [
+            -0.062717,
+            0.2113
+          ],
+          "mcnemar_exact_p": 0.453125,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 18,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.45,
+          "delta_p": 0.25,
+          "delta_pp": 25.0,
+          "net_gain": 10,
+          "contingency": {
+            "n11": 8,
+            "n10": 10,
+            "n01": 0,
+            "n00": 22
+          },
+          "newcombe_95ci": [
+            0.103234,
+            0.383857
+          ],
+          "mcnemar_exact_p": 0.001953,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 18,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.45,
+          "delta_p": 0.25,
+          "delta_pp": 25.0,
+          "net_gain": 10,
+          "contingency": {
+            "n11": 8,
+            "n10": 10,
+            "n01": 0,
+            "n00": 22
+          },
+          "newcombe_95ci": [
+            0.103234,
+            0.383857
+          ],
+          "mcnemar_exact_p": 0.001953,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 8,
+          "candidate_hits": 18,
+          "baseline_rate": 0.2,
+          "candidate_rate": 0.45,
+          "delta_p": 0.25,
+          "delta_pp": 25.0,
+          "net_gain": 10,
+          "contingency": {
+            "n11": 8,
+            "n10": 10,
+            "n01": 0,
+            "n00": 22
+          },
+          "newcombe_95ci": [
+            0.103234,
+            0.383857
+          ],
+          "mcnemar_exact_p": 0.001953,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.9,
+          "candidate_mean": 0.925,
+          "delta_mean": 0.025,
+          "delta_pp": 2.5,
+          "improved_qids": 2,
+          "regressed_qids": 1,
+          "tied_qids": 37
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 63993,
+          "candidate_total": 155702,
+          "delta_total": 91709,
+          "delta_pct": 143.31,
+          "baseline_mean": 1599.8,
+          "candidate_mean": 3892.6,
+          "delta_mean": 2292.7
+        }
+      }
+    }
+  },
+  "paired_vs_full": {
+    "v201_compat": {
+      "baseline_arm": "FULL",
+      "candidate_arm": "v201_compat",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 40,
+          "candidate_hits": 38,
+          "baseline_rate": 1.0,
+          "candidate_rate": 0.95,
+          "delta_p": -0.05,
+          "delta_pp": -5.0,
+          "net_gain": -2,
+          "contingency": {
+            "n11": 38,
+            "n10": 0,
+            "n01": 2,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.165039,
+            0.044797
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 34,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.85,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 33,
+            "n10": 1,
+            "n01": 1,
+            "n00": 5
+          },
+          "newcombe_95ci": [
+            -0.101654,
+            0.101654
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 31,
+          "candidate_hits": 28,
+          "baseline_rate": 0.775,
+          "candidate_rate": 0.7,
+          "delta_p": -0.075,
+          "delta_pp": -7.5,
+          "net_gain": -3,
+          "contingency": {
+            "n11": 26,
+            "n10": 2,
+            "n01": 5,
+            "n00": 7
+          },
+          "newcombe_95ci": [
+            -0.2113,
+            0.062717
+          ],
+          "mcnemar_exact_p": 0.453125,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 8,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.2,
+          "delta_p": -0.3,
+          "delta_pp": -30.0,
+          "net_gain": -12,
+          "contingency": {
+            "n11": 8,
+            "n10": 0,
+            "n01": 12,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.436483,
+            -0.143246
+          ],
+          "mcnemar_exact_p": 0.000488,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 8,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.2,
+          "delta_p": -0.3,
+          "delta_pp": -30.0,
+          "net_gain": -12,
+          "contingency": {
+            "n11": 8,
+            "n10": 0,
+            "n01": 12,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.436483,
+            -0.143246
+          ],
+          "mcnemar_exact_p": 0.000488,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 8,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.2,
+          "delta_p": -0.3,
+          "delta_pp": -30.0,
+          "net_gain": -12,
+          "contingency": {
+            "n11": 8,
+            "n10": 0,
+            "n01": 12,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.436483,
+            -0.143246
+          ],
+          "mcnemar_exact_p": 0.000488,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.925,
+          "candidate_mean": 0.9,
+          "delta_mean": -0.025,
+          "delta_pp": -2.5,
+          "improved_qids": 1,
+          "regressed_qids": 2,
+          "tied_qids": 37
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 166053,
+          "candidate_total": 63993,
+          "delta_total": -102060,
+          "delta_pct": -61.46,
+          "baseline_mean": 4151.3,
+          "candidate_mean": 1599.8,
+          "delta_mean": -2551.5
+        }
+      }
+    },
+    "+1A": {
+      "baseline_arm": "FULL",
+      "candidate_arm": "+1A",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 40,
+          "candidate_hits": 39,
+          "baseline_rate": 1.0,
+          "candidate_rate": 0.975,
+          "delta_p": -0.025,
+          "delta_pp": -2.5,
+          "net_gain": -1,
+          "contingency": {
+            "n11": 39,
+            "n10": 0,
+            "n01": 1,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.128814,
+            0.065004
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 33,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.825,
+          "delta_p": -0.025,
+          "delta_pp": -2.5,
+          "net_gain": -1,
+          "contingency": {
+            "n11": 33,
+            "n10": 0,
+            "n01": 1,
+            "n00": 6
+          },
+          "newcombe_95ci": [
+            -0.116487,
+            0.060227
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 31,
+          "candidate_hits": 28,
+          "baseline_rate": 0.775,
+          "candidate_rate": 0.7,
+          "delta_p": -0.075,
+          "delta_pp": -7.5,
+          "net_gain": -3,
+          "contingency": {
+            "n11": 25,
+            "n10": 3,
+            "n01": 6,
+            "n00": 6
+          },
+          "newcombe_95ci": [
+            -0.22561,
+            0.078756
+          ],
+          "mcnemar_exact_p": 0.507812,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 9,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.225,
+          "delta_p": -0.275,
+          "delta_pp": -27.5,
+          "net_gain": -11,
+          "contingency": {
+            "n11": 9,
+            "n10": 0,
+            "n01": 11,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.408561,
+            -0.122867
+          ],
+          "mcnemar_exact_p": 0.000977,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 9,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.225,
+          "delta_p": -0.275,
+          "delta_pp": -27.5,
+          "net_gain": -11,
+          "contingency": {
+            "n11": 9,
+            "n10": 0,
+            "n01": 11,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.408561,
+            -0.122867
+          ],
+          "mcnemar_exact_p": 0.000977,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 9,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.225,
+          "delta_p": -0.275,
+          "delta_pp": -27.5,
+          "net_gain": -11,
+          "contingency": {
+            "n11": 9,
+            "n10": 0,
+            "n01": 11,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.408561,
+            -0.122867
+          ],
+          "mcnemar_exact_p": 0.000977,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.925,
+          "candidate_mean": 0.9,
+          "delta_mean": -0.025,
+          "delta_pp": -2.5,
+          "improved_qids": 0,
+          "regressed_qids": 1,
+          "tied_qids": 39
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 166053,
+          "candidate_total": 65281,
+          "delta_total": -100772,
+          "delta_pct": -60.69,
+          "baseline_mean": 4151.3,
+          "candidate_mean": 1632.0,
+          "delta_mean": -2519.3
+        }
+      }
+    },
+    "+1A_mb_relaxed": {
+      "baseline_arm": "FULL",
+      "candidate_arm": "+1A_mb_relaxed",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 40,
+          "candidate_hits": 39,
+          "baseline_rate": 1.0,
+          "candidate_rate": 0.975,
+          "delta_p": -0.025,
+          "delta_pp": -2.5,
+          "net_gain": -1,
+          "contingency": {
+            "n11": 39,
+            "n10": 0,
+            "n01": 1,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.128814,
+            0.065004
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 33,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.825,
+          "delta_p": -0.025,
+          "delta_pp": -2.5,
+          "net_gain": -1,
+          "contingency": {
+            "n11": 33,
+            "n10": 0,
+            "n01": 1,
+            "n00": 6
+          },
+          "newcombe_95ci": [
+            -0.116487,
+            0.060227
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 31,
+          "candidate_hits": 28,
+          "baseline_rate": 0.775,
+          "candidate_rate": 0.7,
+          "delta_p": -0.075,
+          "delta_pp": -7.5,
+          "net_gain": -3,
+          "contingency": {
+            "n11": 25,
+            "n10": 3,
+            "n01": 6,
+            "n00": 6
+          },
+          "newcombe_95ci": [
+            -0.22561,
+            0.078756
+          ],
+          "mcnemar_exact_p": 0.507812,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 9,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.225,
+          "delta_p": -0.275,
+          "delta_pp": -27.5,
+          "net_gain": -11,
+          "contingency": {
+            "n11": 9,
+            "n10": 0,
+            "n01": 11,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.408561,
+            -0.122867
+          ],
+          "mcnemar_exact_p": 0.000977,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 9,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.225,
+          "delta_p": -0.275,
+          "delta_pp": -27.5,
+          "net_gain": -11,
+          "contingency": {
+            "n11": 9,
+            "n10": 0,
+            "n01": 11,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.408561,
+            -0.122867
+          ],
+          "mcnemar_exact_p": 0.000977,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 9,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.225,
+          "delta_p": -0.275,
+          "delta_pp": -27.5,
+          "net_gain": -11,
+          "contingency": {
+            "n11": 9,
+            "n10": 0,
+            "n01": 11,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.408561,
+            -0.122867
+          ],
+          "mcnemar_exact_p": 0.000977,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.925,
+          "candidate_mean": 0.9,
+          "delta_mean": -0.025,
+          "delta_pp": -2.5,
+          "improved_qids": 0,
+          "regressed_qids": 1,
+          "tied_qids": 39
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 166053,
+          "candidate_total": 65281,
+          "delta_total": -100772,
+          "delta_pct": -60.69,
+          "baseline_mean": 4151.3,
+          "candidate_mean": 1632.0,
+          "delta_mean": -2519.3
+        }
+      }
+    },
+    "+1A+1B": {
+      "baseline_arm": "FULL",
+      "candidate_arm": "+1A+1B",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 40,
+          "candidate_hits": 40,
+          "baseline_rate": 1.0,
+          "candidate_rate": 1.0,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 40,
+            "n10": 0,
+            "n01": 0,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.087622,
+            0.087622
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 34,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.85,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 34,
+            "n10": 0,
+            "n01": 0,
+            "n00": 6
+          },
+          "newcombe_95ci": [
+            -0.077153,
+            0.077153
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 31,
+          "candidate_hits": 31,
+          "baseline_rate": 0.775,
+          "candidate_rate": 0.775,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 31,
+            "n10": 0,
+            "n01": 0,
+            "n00": 9
+          },
+          "newcombe_95ci": [
+            -0.067179,
+            0.067179
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 17,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.425,
+          "delta_p": -0.075,
+          "delta_pp": -7.5,
+          "net_gain": -3,
+          "contingency": {
+            "n11": 17,
+            "n10": 0,
+            "n01": 3,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.16427,
+            0.018121
+          ],
+          "mcnemar_exact_p": 0.25,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 17,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.425,
+          "delta_p": -0.075,
+          "delta_pp": -7.5,
+          "net_gain": -3,
+          "contingency": {
+            "n11": 17,
+            "n10": 0,
+            "n01": 3,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.16427,
+            0.018121
+          ],
+          "mcnemar_exact_p": 0.25,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 17,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.425,
+          "delta_p": -0.075,
+          "delta_pp": -7.5,
+          "net_gain": -3,
+          "contingency": {
+            "n11": 17,
+            "n10": 0,
+            "n01": 3,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.16427,
+            0.018121
+          ],
+          "mcnemar_exact_p": 0.25,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.925,
+          "candidate_mean": 0.925,
+          "delta_mean": 0.0,
+          "delta_pp": 0.0,
+          "improved_qids": 0,
+          "regressed_qids": 0,
+          "tied_qids": 40
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 166053,
+          "candidate_total": 135438,
+          "delta_total": -30615,
+          "delta_pct": -18.44,
+          "baseline_mean": 4151.3,
+          "candidate_mean": 3385.9,
+          "delta_mean": -765.4
+        }
+      }
+    },
+    "+1A+1B+1C": {
+      "baseline_arm": "FULL",
+      "candidate_arm": "+1A+1B+1C",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 40,
+          "candidate_hits": 40,
+          "baseline_rate": 1.0,
+          "candidate_rate": 1.0,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 40,
+            "n10": 0,
+            "n01": 0,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.087622,
+            0.087622
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 34,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.85,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 34,
+            "n10": 0,
+            "n01": 0,
+            "n00": 6
+          },
+          "newcombe_95ci": [
+            -0.077153,
+            0.077153
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 31,
+          "candidate_hits": 31,
+          "baseline_rate": 0.775,
+          "candidate_rate": 0.775,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 31,
+            "n10": 0,
+            "n01": 0,
+            "n00": 9
+          },
+          "newcombe_95ci": [
+            -0.067179,
+            0.067179
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 18,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.45,
+          "delta_p": -0.05,
+          "delta_pp": -5.0,
+          "net_gain": -2,
+          "contingency": {
+            "n11": 18,
+            "n10": 0,
+            "n01": 2,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.128686,
+            0.030979
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 18,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.45,
+          "delta_p": -0.05,
+          "delta_pp": -5.0,
+          "net_gain": -2,
+          "contingency": {
+            "n11": 18,
+            "n10": 0,
+            "n01": 2,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.128686,
+            0.030979
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 18,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.45,
+          "delta_p": -0.05,
+          "delta_pp": -5.0,
+          "net_gain": -2,
+          "contingency": {
+            "n11": 18,
+            "n10": 0,
+            "n01": 2,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.128686,
+            0.030979
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.925,
+          "candidate_mean": 0.925,
+          "delta_mean": 0.0,
+          "delta_pp": 0.0,
+          "improved_qids": 0,
+          "regressed_qids": 0,
+          "tied_qids": 40
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 166053,
+          "candidate_total": 155702,
+          "delta_total": -10351,
+          "delta_pct": -6.23,
+          "baseline_mean": 4151.3,
+          "candidate_mean": 3892.6,
+          "delta_mean": -258.8
+        }
+      }
+    },
+    "FULL-1A": {
+      "baseline_arm": "FULL",
+      "candidate_arm": "FULL-1A",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 40,
+          "candidate_hits": 40,
+          "baseline_rate": 1.0,
+          "candidate_rate": 1.0,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 40,
+            "n10": 0,
+            "n01": 0,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.087622,
+            0.087622
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 34,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.85,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 34,
+            "n10": 0,
+            "n01": 0,
+            "n00": 6
+          },
+          "newcombe_95ci": [
+            -0.077153,
+            0.077153
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 31,
+          "candidate_hits": 31,
+          "baseline_rate": 0.775,
+          "candidate_rate": 0.775,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 31,
+            "n10": 0,
+            "n01": 0,
+            "n00": 9
+          },
+          "newcombe_95ci": [
+            -0.067179,
+            0.067179
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 20,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.5,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 20,
+            "n10": 0,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.046803,
+            0.046803
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 20,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.5,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 20,
+            "n10": 0,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.046803,
+            0.046803
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 20,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.5,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 20,
+            "n10": 0,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.046803,
+            0.046803
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.925,
+          "candidate_mean": 0.925,
+          "delta_mean": 0.0,
+          "delta_pp": 0.0,
+          "improved_qids": 0,
+          "regressed_qids": 0,
+          "tied_qids": 40
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 166053,
+          "candidate_total": 166053,
+          "delta_total": 0,
+          "delta_pct": 0.0,
+          "baseline_mean": 4151.3,
+          "candidate_mean": 4151.3,
+          "delta_mean": 0.0
+        }
+      }
+    },
+    "FULL-1B": {
+      "baseline_arm": "FULL",
+      "candidate_arm": "FULL-1B",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 40,
+          "candidate_hits": 39,
+          "baseline_rate": 1.0,
+          "candidate_rate": 0.975,
+          "delta_p": -0.025,
+          "delta_pp": -2.5,
+          "net_gain": -1,
+          "contingency": {
+            "n11": 39,
+            "n10": 0,
+            "n01": 1,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.128814,
+            0.065004
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 33,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.825,
+          "delta_p": -0.025,
+          "delta_pp": -2.5,
+          "net_gain": -1,
+          "contingency": {
+            "n11": 33,
+            "n10": 0,
+            "n01": 1,
+            "n00": 6
+          },
+          "newcombe_95ci": [
+            -0.116487,
+            0.060227
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 31,
+          "candidate_hits": 28,
+          "baseline_rate": 0.775,
+          "candidate_rate": 0.7,
+          "delta_p": -0.075,
+          "delta_pp": -7.5,
+          "net_gain": -3,
+          "contingency": {
+            "n11": 25,
+            "n10": 3,
+            "n01": 6,
+            "n00": 6
+          },
+          "newcombe_95ci": [
+            -0.22561,
+            0.078756
+          ],
+          "mcnemar_exact_p": 0.507812,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 10,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.25,
+          "delta_p": -0.25,
+          "delta_pp": -25.0,
+          "net_gain": -10,
+          "contingency": {
+            "n11": 10,
+            "n10": 0,
+            "n01": 10,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.380253,
+            -0.102959
+          ],
+          "mcnemar_exact_p": 0.001953,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 10,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.25,
+          "delta_p": -0.25,
+          "delta_pp": -25.0,
+          "net_gain": -10,
+          "contingency": {
+            "n11": 10,
+            "n10": 0,
+            "n01": 10,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.380253,
+            -0.102959
+          ],
+          "mcnemar_exact_p": 0.001953,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 10,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.25,
+          "delta_p": -0.25,
+          "delta_pp": -25.0,
+          "net_gain": -10,
+          "contingency": {
+            "n11": 10,
+            "n10": 0,
+            "n01": 10,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.380253,
+            -0.102959
+          ],
+          "mcnemar_exact_p": 0.001953,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.925,
+          "candidate_mean": 0.9,
+          "delta_mean": -0.025,
+          "delta_pp": -2.5,
+          "improved_qids": 0,
+          "regressed_qids": 1,
+          "tied_qids": 39
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 166053,
+          "candidate_total": 86837,
+          "delta_total": -79216,
+          "delta_pct": -47.71,
+          "baseline_mean": 4151.3,
+          "candidate_mean": 2170.9,
+          "delta_mean": -1980.4
+        }
+      }
+    },
+    "FULL-1C": {
+      "baseline_arm": "FULL",
+      "candidate_arm": "FULL-1C",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 40,
+          "candidate_hits": 40,
+          "baseline_rate": 1.0,
+          "candidate_rate": 1.0,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 40,
+            "n10": 0,
+            "n01": 0,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.087622,
+            0.087622
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 34,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.85,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 34,
+            "n10": 0,
+            "n01": 0,
+            "n00": 6
+          },
+          "newcombe_95ci": [
+            -0.077153,
+            0.077153
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 31,
+          "candidate_hits": 31,
+          "baseline_rate": 0.775,
+          "candidate_rate": 0.775,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 31,
+            "n10": 0,
+            "n01": 0,
+            "n00": 9
+          },
+          "newcombe_95ci": [
+            -0.067179,
+            0.067179
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 20,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.5,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 20,
+            "n10": 0,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.046803,
+            0.046803
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 20,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.5,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 20,
+            "n10": 0,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.046803,
+            0.046803
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 20,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.5,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 20,
+            "n10": 0,
+            "n01": 0,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.046803,
+            0.046803
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.925,
+          "candidate_mean": 0.925,
+          "delta_mean": 0.0,
+          "delta_pp": 0.0,
+          "improved_qids": 0,
+          "regressed_qids": 0,
+          "tied_qids": 40
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 166053,
+          "candidate_total": 145789,
+          "delta_total": -20264,
+          "delta_pct": -12.2,
+          "baseline_mean": 4151.3,
+          "candidate_mean": 3644.7,
+          "delta_mean": -506.6
+        }
+      }
+    },
+    "FULL-1D": {
+      "baseline_arm": "FULL",
+      "candidate_arm": "FULL-1D",
+      "comparisons": {
+        "doc_any_hit_at_5": {
+          "metric": "doc_any_hit_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 40,
+          "candidate_hits": 40,
+          "baseline_rate": 1.0,
+          "candidate_rate": 1.0,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 40,
+            "n10": 0,
+            "n01": 0,
+            "n00": 0
+          },
+          "newcombe_95ci": [
+            -0.087622,
+            0.087622
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "doc_full_recall_at_5": {
+          "metric": "doc_full_recall_at_5",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 34,
+          "candidate_hits": 34,
+          "baseline_rate": 0.85,
+          "candidate_rate": 0.85,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 34,
+            "n10": 0,
+            "n01": 0,
+            "n00": 6
+          },
+          "newcombe_95ci": [
+            -0.077153,
+            0.077153
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "anchors_at_1": {
+          "metric": "anchors_at_1",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 31,
+          "candidate_hits": 31,
+          "baseline_rate": 0.775,
+          "candidate_rate": 0.775,
+          "delta_p": 0.0,
+          "delta_pp": 0.0,
+          "net_gain": 0,
+          "contingency": {
+            "n11": 31,
+            "n10": 0,
+            "n01": 0,
+            "n00": 9
+          },
+          "newcombe_95ci": [
+            -0.067179,
+            0.067179
+          ],
+          "mcnemar_exact_p": 1.0,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_cause_hit": {
+          "metric": "rule_cause_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 18,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.45,
+          "delta_p": -0.05,
+          "delta_pp": -5.0,
+          "net_gain": -2,
+          "contingency": {
+            "n11": 18,
+            "n10": 0,
+            "n01": 2,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.128686,
+            0.030979
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_effect_hit": {
+          "metric": "rule_effect_hit",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 18,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.45,
+          "delta_p": -0.05,
+          "delta_pp": -5.0,
+          "net_gain": -2,
+          "contingency": {
+            "n11": 18,
+            "n10": 0,
+            "n01": 2,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.128686,
+            0.030979
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        },
+        "rule_causal_all_correct": {
+          "metric": "rule_causal_all_correct",
+          "n_paired": 40,
+          "missing_in_baseline": [],
+          "missing_in_candidate": [],
+          "baseline_hits": 20,
+          "candidate_hits": 18,
+          "baseline_rate": 0.5,
+          "candidate_rate": 0.45,
+          "delta_p": -0.05,
+          "delta_pp": -5.0,
+          "net_gain": -2,
+          "contingency": {
+            "n11": 18,
+            "n10": 0,
+            "n01": 2,
+            "n00": 20
+          },
+          "newcombe_95ci": [
+            -0.128686,
+            0.030979
+          ],
+          "mcnemar_exact_p": 0.5,
+          "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+        }
+      },
+      "continuous_metrics": {
+        "doc_recall_at_5": {
+          "n_paired": 40,
+          "baseline_mean": 0.925,
+          "candidate_mean": 0.925,
+          "delta_mean": 0.0,
+          "delta_pp": 0.0,
+          "improved_qids": 0,
+          "regressed_qids": 0,
+          "tied_qids": 40
+        },
+        "prompt_bytes": {
+          "n_paired": 40,
+          "baseline_total": 166053,
+          "candidate_total": 155702,
+          "delta_total": -10351,
+          "delta_pct": -6.23,
+          "baseline_mean": 4151.3,
+          "candidate_mean": 3892.6,
+          "delta_mean": -258.8
+        }
+      }
+    }
+  },
+  "min_bigram_relaxed_funnel": {
+    "baseline_arm": "+1A",
+    "candidate_arm": "+1A_mb_relaxed",
+    "n_questions": 40,
+    "level_1_retrieval": {
+      "anchors_non_empty_rate": {
+        "base": 0.975,
+        "mb_relaxed": 0.975
+      },
+      "mean_anchors_count": {
+        "base": 3.6,
+        "mb_relaxed": 3.6
+      },
+      "doc_recall_at_5_mean": {
+        "base": 0.9,
+        "mb_relaxed": 0.9,
+        "delta_pp": 0.0
+      },
+      "doc_any_hit_at_5_rate": {
+        "base": 0.975,
+        "mb_relaxed": 0.975
+      },
+      "anchors_at_1_rate": {
+        "base": 0.7,
+        "mb_relaxed": 0.7
+      },
+      "changed_anchor_qids": [],
+      "changed_anchor_count": 0
+    },
+    "level_2_chain_and_degradation": {
+      "non_degraded_count": {
+        "base": 6,
+        "mb_relaxed": 6
+      },
+      "non_degraded_rate": {
+        "base": 0.15,
+        "mb_relaxed": 0.15
+      },
+      "mean_chain_edges": {
+        "base": 1.35,
+        "mb_relaxed": 1.35
+      },
+      "degradation_distribution": {
+        "base": {
+          "no_chain": 12,
+          "none": 6,
+          "weak_only": 22
+        },
+        "mb_relaxed": {
+          "no_chain": 12,
+          "none": 6,
+          "weak_only": 22
+        }
+      }
+    },
+    "level_3_availability_and_prompt_bytes": {
+      "availability_rate": {
+        "base": 0.975,
+        "mb_relaxed": 0.975
+      },
+      "total_prompt_bytes": {
+        "base": 65281,
+        "mb_relaxed": 65281,
+        "delta_bytes": 0,
+        "delta_pct": 0.0
+      },
+      "mean_prompt_bytes": {
+        "base": 1632.0,
+        "mb_relaxed": 1632.0,
+        "delta_bytes": 0.0
+      },
+      "changed_prompt_qids": [],
+      "changed_prompt_count": 0
+    },
+    "level_4_accuracy": {
+      "rule_causal_accuracy": {
+        "base": 0.225,
+        "mb_relaxed": 0.225,
+        "delta_pp": 0.0
+      },
+      "changed_answer_qids": [],
+      "changed_answer_count": 0
+    },
+    "paired_comparisons": {
+      "doc_any_hit_at_5": {
+        "metric": "doc_any_hit_at_5",
+        "n_paired": 40,
+        "missing_in_baseline": [],
+        "missing_in_candidate": [],
+        "baseline_hits": 39,
+        "candidate_hits": 39,
+        "baseline_rate": 0.975,
+        "candidate_rate": 0.975,
+        "delta_p": 0.0,
+        "delta_pp": 0.0,
+        "net_gain": 0,
+        "contingency": {
+          "n11": 39,
+          "n10": 0,
+          "n01": 0,
+          "n00": 1
+        },
+        "newcombe_95ci": [
+          -0.095496,
+          0.095496
+        ],
+        "mcnemar_exact_p": 1.0,
+        "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+      },
+      "doc_full_recall_at_5": {
+        "metric": "doc_full_recall_at_5",
+        "n_paired": 40,
+        "missing_in_baseline": [],
+        "missing_in_candidate": [],
+        "baseline_hits": 33,
+        "candidate_hits": 33,
+        "baseline_rate": 0.825,
+        "candidate_rate": 0.825,
+        "delta_p": 0.0,
+        "delta_pp": 0.0,
+        "net_gain": 0,
+        "contingency": {
+          "n11": 33,
+          "n10": 0,
+          "n01": 0,
+          "n00": 7
+        },
+        "newcombe_95ci": [
+          -0.073718,
+          0.073718
+        ],
+        "mcnemar_exact_p": 1.0,
+        "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+      },
+      "anchors_at_1": {
+        "metric": "anchors_at_1",
+        "n_paired": 40,
+        "missing_in_baseline": [],
+        "missing_in_candidate": [],
+        "baseline_hits": 28,
+        "candidate_hits": 28,
+        "baseline_rate": 0.7,
+        "candidate_rate": 0.7,
+        "delta_p": 0.0,
+        "delta_pp": 0.0,
+        "net_gain": 0,
+        "contingency": {
+          "n11": 28,
+          "n10": 0,
+          "n01": 0,
+          "n00": 12
+        },
+        "newcombe_95ci": [
+          -0.058472,
+          0.058472
+        ],
+        "mcnemar_exact_p": 1.0,
+        "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+      },
+      "rule_cause_hit": {
+        "metric": "rule_cause_hit",
+        "n_paired": 40,
+        "missing_in_baseline": [],
+        "missing_in_candidate": [],
+        "baseline_hits": 9,
+        "candidate_hits": 9,
+        "baseline_rate": 0.225,
+        "candidate_rate": 0.225,
+        "delta_p": 0.0,
+        "delta_pp": 0.0,
+        "net_gain": 0,
+        "contingency": {
+          "n11": 9,
+          "n10": 0,
+          "n01": 0,
+          "n00": 31
+        },
+        "newcombe_95ci": [
+          -0.067179,
+          0.067179
+        ],
+        "mcnemar_exact_p": 1.0,
+        "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+      },
+      "rule_effect_hit": {
+        "metric": "rule_effect_hit",
+        "n_paired": 40,
+        "missing_in_baseline": [],
+        "missing_in_candidate": [],
+        "baseline_hits": 9,
+        "candidate_hits": 9,
+        "baseline_rate": 0.225,
+        "candidate_rate": 0.225,
+        "delta_p": 0.0,
+        "delta_pp": 0.0,
+        "net_gain": 0,
+        "contingency": {
+          "n11": 9,
+          "n10": 0,
+          "n01": 0,
+          "n00": 31
+        },
+        "newcombe_95ci": [
+          -0.067179,
+          0.067179
+        ],
+        "mcnemar_exact_p": 1.0,
+        "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+      },
+      "rule_causal_all_correct": {
+        "metric": "rule_causal_all_correct",
+        "n_paired": 40,
+        "missing_in_baseline": [],
+        "missing_in_candidate": [],
+        "baseline_hits": 9,
+        "candidate_hits": 9,
+        "baseline_rate": 0.225,
+        "candidate_rate": 0.225,
+        "delta_p": 0.0,
+        "delta_pp": 0.0,
+        "net_gain": 0,
+        "contingency": {
+          "n11": 9,
+          "n10": 0,
+          "n01": 0,
+          "n00": 31
+        },
+        "newcombe_95ci": [
+          -0.067179,
+          0.067179
+        ],
+        "mcnemar_exact_p": 1.0,
+        "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+      }
+    },
+    "continuous_metrics": {
+      "doc_recall_at_5": {
+        "n_paired": 40,
+        "baseline_mean": 0.9,
+        "candidate_mean": 0.9,
+        "delta_mean": 0.0,
+        "delta_pp": 0.0,
+        "improved_qids": 0,
+        "regressed_qids": 0,
+        "tied_qids": 40
+      },
+      "prompt_bytes": {
+        "n_paired": 40,
+        "baseline_total": 65281,
+        "candidate_total": 65281,
+        "delta_total": 0,
+        "delta_pct": 0.0,
+        "baseline_mean": 1632.0,
+        "candidate_mean": 1632.0,
+        "delta_mean": 0.0
+      }
+    }
+  },
+  "dual_track_verification": {
+    "primary_chunk_source": "readonly_corpus",
+    "alternate_chunk_source": "db_source_chunks",
+    "alternate_summary": {
+      "chunk_mount": {
+        "mode": "db_source_chunks",
+        "mounted_hashes": 0,
+        "mounted_chunks": 0,
+        "db_source_chunks": 32
+      },
+      "retrieval_metrics": {
+        "answerable_questions": 40,
+        "total_questions": 40,
+        "anchors_non_empty_count": 40,
+        "anchors_non_empty_rate": 1.0,
+        "mean_anchors_count": 3.95,
+        "mean_chain_edges": 1.55,
+        "doc_recall_at_5_mean": 0.925,
+        "doc_any_hit_at_5_count": 40,
+        "doc_any_hit_at_5_rate": 1.0,
+        "doc_any_hit_at_5_ci": [
+          0.912378,
+          1.0
+        ],
+        "anchors_at_1_count": 32,
+        "anchors_at_1_rate": 0.8,
+        "anchors_at_1_ci": [
+          0.652427,
+          0.895
+        ],
+        "total_injected_chunks": 119,
+        "mean_injected_chunks": 2.975,
+        "total_filtered_chunks": 5,
+        "total_prompt_bytes": 151454,
+        "mean_prompt_bytes": 3786.3
+      },
+      "rule_eval_summary": {
+        "total_questions": 40,
+        "available_count": 40,
+        "availability_rate": 1.0,
+        "cause_hit_count": 21,
+        "cause_hit_rate": 0.525,
+        "effect_hit_count": 21,
+        "effect_hit_rate": 0.525,
+        "evidence_hint_hit_count": 40,
+        "evidence_hint_hit_rate": 1.0,
+        "causal_correct_count": 21,
+        "causal_accuracy": 0.525,
+        "causal_accuracy_ci": [
+          0.374974,
+          0.670645
+        ],
+        "evidence_completeness": 1.0,
+        "qualified_rate_all": 0.525
+      },
+      "atomic_five_dim_summary": null,
+      "degradation_distribution": {
+        "no_chain": 9,
+        "none": 11,
+        "weak_only": 20
+      }
+    },
+    "diff_answer_count": 10,
+    "diff_answer_qids": [
+      "C01",
+      "C02",
+      "C03",
+      "C05",
+      "C11",
+      "F11",
+      "F13",
+      "F14",
+      "R02",
+      "T07"
+    ],
+    "paired_comparisons": {
+      "doc_any_hit_at_5": {
+        "metric": "doc_any_hit_at_5",
+        "n_paired": 40,
+        "missing_in_baseline": [],
+        "missing_in_candidate": [],
+        "baseline_hits": 40,
+        "candidate_hits": 40,
+        "baseline_rate": 1.0,
+        "candidate_rate": 1.0,
+        "delta_p": 0.0,
+        "delta_pp": 0.0,
+        "net_gain": 0,
+        "contingency": {
+          "n11": 40,
+          "n10": 0,
+          "n01": 0,
+          "n00": 0
+        },
+        "newcombe_95ci": [
+          -0.087622,
+          0.087622
+        ],
+        "mcnemar_exact_p": 1.0,
+        "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+      },
+      "doc_full_recall_at_5": {
+        "metric": "doc_full_recall_at_5",
+        "n_paired": 40,
+        "missing_in_baseline": [],
+        "missing_in_candidate": [],
+        "baseline_hits": 34,
+        "candidate_hits": 34,
+        "baseline_rate": 0.85,
+        "candidate_rate": 0.85,
+        "delta_p": 0.0,
+        "delta_pp": 0.0,
+        "net_gain": 0,
+        "contingency": {
+          "n11": 34,
+          "n10": 0,
+          "n01": 0,
+          "n00": 6
+        },
+        "newcombe_95ci": [
+          -0.077153,
+          0.077153
+        ],
+        "mcnemar_exact_p": 1.0,
+        "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+      },
+      "anchors_at_1": {
+        "metric": "anchors_at_1",
+        "n_paired": 40,
+        "missing_in_baseline": [],
+        "missing_in_candidate": [],
+        "baseline_hits": 31,
+        "candidate_hits": 32,
+        "baseline_rate": 0.775,
+        "candidate_rate": 0.8,
+        "delta_p": 0.025,
+        "delta_pp": 2.5,
+        "net_gain": 1,
+        "contingency": {
+          "n11": 30,
+          "n10": 2,
+          "n01": 1,
+          "n00": 7
+        },
+        "newcombe_95ci": [
+          -0.079905,
+          0.132153
+        ],
+        "mcnemar_exact_p": 1.0,
+        "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+      },
+      "rule_cause_hit": {
+        "metric": "rule_cause_hit",
+        "n_paired": 40,
+        "missing_in_baseline": [],
+        "missing_in_candidate": [],
+        "baseline_hits": 20,
+        "candidate_hits": 21,
+        "baseline_rate": 0.5,
+        "candidate_rate": 0.525,
+        "delta_p": 0.025,
+        "delta_pp": 2.5,
+        "net_gain": 1,
+        "contingency": {
+          "n11": 20,
+          "n10": 1,
+          "n01": 0,
+          "n00": 19
+        },
+        "newcombe_95ci": [
+          -0.041294,
+          0.090332
+        ],
+        "mcnemar_exact_p": 1.0,
+        "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+      },
+      "rule_effect_hit": {
+        "metric": "rule_effect_hit",
+        "n_paired": 40,
+        "missing_in_baseline": [],
+        "missing_in_candidate": [],
+        "baseline_hits": 20,
+        "candidate_hits": 21,
+        "baseline_rate": 0.5,
+        "candidate_rate": 0.525,
+        "delta_p": 0.025,
+        "delta_pp": 2.5,
+        "net_gain": 1,
+        "contingency": {
+          "n11": 20,
+          "n10": 1,
+          "n01": 0,
+          "n00": 19
+        },
+        "newcombe_95ci": [
+          -0.041294,
+          0.090332
+        ],
+        "mcnemar_exact_p": 1.0,
+        "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+      },
+      "rule_causal_all_correct": {
+        "metric": "rule_causal_all_correct",
+        "n_paired": 40,
+        "missing_in_baseline": [],
+        "missing_in_candidate": [],
+        "baseline_hits": 20,
+        "candidate_hits": 21,
+        "baseline_rate": 0.5,
+        "candidate_rate": 0.525,
+        "delta_p": 0.025,
+        "delta_pp": 2.5,
+        "net_gain": 1,
+        "contingency": {
+          "n11": 20,
+          "n10": 1,
+          "n01": 0,
+          "n00": 19
+        },
+        "newcombe_95ci": [
+          -0.041294,
+          0.090332
+        ],
+        "mcnemar_exact_p": 1.0,
+        "power_note": "样本量 n=40 属小样本配对实证（检测 5pp 差异统计功效不足），请结合净增量 (n10-n01)、95% CI 方向及逐题错误归因综合研判。"
+      }
+    },
+    "continuous_metrics": {
+      "doc_recall_at_5": {
+        "n_paired": 40,
+        "baseline_mean": 0.925,
+        "candidate_mean": 0.925,
+        "delta_mean": 0.0,
+        "delta_pp": 0.0,
+        "improved_qids": 0,
+        "regressed_qids": 0,
+        "tied_qids": 40
+      },
+      "prompt_bytes": {
+        "n_paired": 40,
+        "baseline_total": 166053,
+        "candidate_total": 151454,
+        "delta_total": -14599,
+        "delta_pct": -8.79,
+        "baseline_mean": 4151.3,
+        "candidate_mean": 3786.3,
+        "delta_mean": -365.0
+      }
+    }
+  },
+  "per_question_v201_vs_full": [
+    {
+      "qid": "F01",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "none",
+      "full_degradation": "weak_only",
+      "full_intent": "fact_lookup",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "F02",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": false,
+      "full_anchors_at_1": false,
+      "v201_degradation": "no_chain",
+      "full_degradation": "none",
+      "full_intent": "causal_update",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "F03",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "weak_only",
+      "full_intent": "fact_lookup",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "F04",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "weak_only",
+      "full_intent": "fact_lookup",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": true,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "F05",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "none",
+      "full_degradation": "weak_only",
+      "full_intent": "fact_lookup",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": true,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "F06",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "weak_only",
+      "full_intent": "fact_lookup",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": true,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "F07",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": false,
+      "full_anchors_at_1": false,
+      "v201_degradation": "none",
+      "full_degradation": "weak_only",
+      "full_intent": "fact_lookup",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "F08",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": false,
+      "full_anchors_at_1": true,
+      "v201_degradation": "none",
+      "full_degradation": "weak_only",
+      "full_intent": "fact_lookup",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "F09",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": false,
+      "v201_degradation": "no_chain",
+      "full_degradation": "no_chain",
+      "full_intent": "fact_lookup",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": true,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "F10",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "none",
+      "full_intent": "temporal_state",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": true,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "F11",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": false,
+      "full_anchors_at_1": false,
+      "v201_degradation": "no_chain",
+      "full_degradation": "no_chain",
+      "full_intent": "fact_lookup",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "F12",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "none",
+      "full_degradation": "weak_only",
+      "full_intent": "fact_lookup",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "F13",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "weak_only",
+      "full_intent": "fact_lookup",
+      "full_chunks": 2,
+      "v201_rule_causal_ok": true,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "F14",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "none",
+      "full_intent": "fact_lookup",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "F15",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "weak_only",
+      "full_intent": "fact_lookup",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": true,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "F16",
+      "type": "事实",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": false,
+      "full_anchors_at_1": false,
+      "v201_degradation": "none",
+      "full_degradation": "weak_only",
+      "full_intent": "fact_lookup",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "C01",
+      "type": "因果更新",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": false,
+      "full_anchors_at_1": true,
+      "v201_degradation": "none",
+      "full_degradation": "none",
+      "full_intent": "causal_update",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "C02",
+      "type": "因果更新",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": false,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "weak_only",
+      "full_intent": "causal_update",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "C03",
+      "type": "因果更新",
+      "v201_doc_recall_at_5": 0.0,
+      "full_doc_recall_at_5": 0.5,
+      "v201_anchors_at_1": false,
+      "full_anchors_at_1": false,
+      "v201_degradation": "no_chain",
+      "full_degradation": "weak_only",
+      "full_intent": "causal_update",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "C04",
+      "type": "因果更新",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "none",
+      "full_degradation": "none",
+      "full_intent": "causal_update",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "C05",
+      "type": "因果更新",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "none",
+      "full_intent": "causal_update",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "C06",
+      "type": "因果更新",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "no_chain",
+      "full_intent": "causal_update",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "C07",
+      "type": "因果更新",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "none",
+      "full_degradation": "weak_only",
+      "full_intent": "causal_update",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "C08",
+      "type": "因果更新",
+      "v201_doc_recall_at_5": 0.5,
+      "full_doc_recall_at_5": 0.5,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "none",
+      "full_degradation": "none",
+      "full_intent": "causal_update",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "C09",
+      "type": "因果更新",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": false,
+      "full_anchors_at_1": false,
+      "v201_degradation": "no_chain",
+      "full_degradation": "none",
+      "full_intent": "causal_update",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "C10",
+      "type": "因果更新",
+      "v201_doc_recall_at_5": 0.5,
+      "full_doc_recall_at_5": 0.5,
+      "v201_anchors_at_1": false,
+      "full_anchors_at_1": true,
+      "v201_degradation": "none",
+      "full_degradation": "weak_only",
+      "full_intent": "causal_update",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "C11",
+      "type": "因果更新",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "none",
+      "full_intent": "causal_update",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "C12",
+      "type": "因果更新",
+      "v201_doc_recall_at_5": 0.5,
+      "full_doc_recall_at_5": 0.5,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "weak_only",
+      "full_intent": "causal_update",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "T01",
+      "type": "时间衰减",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "weak_only",
+      "full_intent": "temporal_state",
+      "full_chunks": 2,
+      "v201_rule_causal_ok": true,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "T02",
+      "type": "时间衰减",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "no_chain",
+      "full_intent": "fact_lookup",
+      "full_chunks": 1,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "T03",
+      "type": "时间衰减",
+      "v201_doc_recall_at_5": 0.5,
+      "full_doc_recall_at_5": 0.5,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "weak_only",
+      "full_intent": "temporal_state",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "T04",
+      "type": "时间衰减",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "none",
+      "full_degradation": "weak_only",
+      "full_intent": "fact_lookup",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "T05",
+      "type": "时间衰减",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "none",
+      "full_intent": "fact_lookup",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "T06",
+      "type": "时间衰减",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "weak_only",
+      "full_intent": "fact_lookup",
+      "full_chunks": 2,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "T07",
+      "type": "时间衰减",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "none",
+      "full_intent": "temporal_state",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "T08",
+      "type": "时间衰减",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 0.5,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "no_chain",
+      "full_intent": "temporal_state",
+      "full_chunks": 0,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    },
+    {
+      "qid": "R01",
+      "type": "纠错",
+      "v201_doc_recall_at_5": 0.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": false,
+      "full_anchors_at_1": true,
+      "v201_degradation": "none",
+      "full_degradation": "no_chain",
+      "full_intent": "correction",
+      "full_chunks": 1,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "R02",
+      "type": "纠错",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": false,
+      "v201_degradation": "no_chain",
+      "full_degradation": "none",
+      "full_intent": "correction",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "R03",
+      "type": "纠错",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": true,
+      "full_anchors_at_1": true,
+      "v201_degradation": "no_chain",
+      "full_degradation": "none",
+      "full_intent": "correction",
+      "full_chunks": 3,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": true
+    },
+    {
+      "qid": "R04",
+      "type": "纠错",
+      "v201_doc_recall_at_5": 1.0,
+      "full_doc_recall_at_5": 1.0,
+      "v201_anchors_at_1": false,
+      "full_anchors_at_1": false,
+      "v201_degradation": "none",
+      "full_degradation": "weak_only",
+      "full_intent": "fact_lookup",
+      "full_chunks": 4,
+      "v201_rule_causal_ok": false,
+      "full_rule_causal_ok": false
+    }
+  ],
+  "power_disclaimer": "本数据集题数 n=40 属小样本配对实证（检测 5pp 微小差异统计学功效不足），所有配对检验均附 Newcombe 95% CI 与精确双侧 McNemar p-value，请结合净增量 (n10-n01)、CI 方向与逐题错误归因综合研判。",
+  "output_files": {
+    "json": "benchmarks/results/stage1e_c01_ablation.json",
+    "markdown": "benchmarks/results/stage1e_c01_ablation.md"
+  }
+}

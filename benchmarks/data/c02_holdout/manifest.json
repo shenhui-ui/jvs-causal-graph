@@ -1,0 +1,461 @@
+{
+  "schema": "jvs-benchmark-dataset/1",
+  "dataset": "c02_holdout",
+  "role": "zero_peek_holdout_acceptance",
+  "zero_peek_status": "FROZEN_UNRUN",
+  "description": "C02 原创脱敏合成业务留出集（清风物流调度平台 WindFlow，24 篇语料 / 24 题五维原子化 Gold / 38 事件 / 17 稀疏边）",
+  "counts": {
+    "corpus_files": 24,
+    "questions": 24,
+    "events": 38,
+    "edges": 17,
+    "unique_event_source_hashes": 22,
+    "single_file_source_hashes": 20,
+    "batch_source_hashes": 2,
+    "question_types": {
+      "事实": 4,
+      "因果更新": 6,
+      "跨命名覆盖": 4,
+      "时间衰减": 4,
+      "纠错": 3,
+      "无证据拒答": 3
+    },
+    "abstain_questions": 3
+  },
+  "atomic_gold_fields": [
+    "direct_cause",
+    "latest_state",
+    "evidence_terms",
+    "correction_wrong",
+    "should_abstain"
+  ],
+  "artifacts": {
+    "events": {
+      "path": "events.jsonl",
+      "records": 38,
+      "bytes": 14709,
+      "sha256": "9782e72b2efdbb2f772cf2cd140fcd966d6f4c1b87c05489e55ec2f5b1c53fab"
+    },
+    "edges": {
+      "path": "edges.jsonl",
+      "records": 17,
+      "bytes": 6953,
+      "sha256": "cf0a590a2d759e026d7d889bfd2546ecf6d42a62d21bbf58e09e91cf6ef19425"
+    },
+    "questions": {
+      "path": "questions.jsonl",
+      "records": 24,
+      "bytes": 22928,
+      "sha256": "316bca2c33eeb7137e67c250f8c88e7886555deec5efb0b1dbe4242db607db2b"
+    }
+  },
+  "batch_source_hashes": [
+    {
+      "sha256": "b0ef7e9d81c42b730c788ad4be7baf898c4dee75d4053f0c043e98810e4c6688",
+      "recipe": "bytes_join_double_lf_sorted_filenames",
+      "separator": "\\n\\n",
+      "files": [
+        "corpus/c02-2026-07-03-架构评审会.md",
+        "corpus/c02-2026-07-17-周会.md"
+      ],
+      "event_count": 3
+    },
+    {
+      "sha256": "2721314cdb2afe8c7debe1facc9fbadf3e7e86528299e8bbeb348c9163617bb4",
+      "recipe": "bytes_join_double_lf_sorted_filenames",
+      "separator": "\\n\\n",
+      "files": [
+        "corpus/c02-2026-08-26-周会.md",
+        "corpus/c02-2026-09-11-变更对齐会.md"
+      ],
+      "event_count": 3
+    }
+  ],
+  "corpus_files": [
+    {
+      "path": "corpus/c02-2026-06-02-架构评审会.md",
+      "filename": "c02-2026-06-02-架构评审会.md",
+      "bytes": 518,
+      "sha256": "8d9b69bffae36921a1f53ce67c120ea8dd27392437b6587fad49d8fc3e3de062",
+      "date": "2026-06-02",
+      "occasion": "架构评审会",
+      "sentences": 4,
+      "source_qids": [
+        "H01"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-06-09-周会.md",
+      "filename": "c02-2026-06-09-周会.md",
+      "bytes": 544,
+      "sha256": "17bd24d30c522c596e4e9acd2683a2cff552b208fae1727a38cedfbbb54235ea",
+      "date": "2026-06-09",
+      "occasion": "周会",
+      "sentences": 4,
+      "source_qids": [
+        "H02",
+        "H12"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-06-16-需求评审会.md",
+      "filename": "c02-2026-06-16-需求评审会.md",
+      "bytes": 510,
+      "sha256": "afc67e6ad02636abdf671699724fec625ba76921d9e708dd4e44289893da2339",
+      "date": "2026-06-16",
+      "occasion": "需求评审会",
+      "sentences": 4,
+      "source_qids": [
+        "H03",
+        "H13"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-06-23-周会.md",
+      "filename": "c02-2026-06-23-周会.md",
+      "bytes": 405,
+      "sha256": "d6cf25cad0b97f111ead845f2cb069afe558d99e2c6a28089e4dbf0ca37d3b66",
+      "date": "2026-06-23",
+      "occasion": "周会",
+      "sentences": 3,
+      "source_qids": [
+        "H04"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-07-03-架构评审会.md",
+      "filename": "c02-2026-07-03-架构评审会.md",
+      "bytes": 367,
+      "sha256": "616ed1513b9525e4358d8959edfa5edad32896c151fed40d53739761a5203628",
+      "date": "2026-07-03",
+      "occasion": "架构评审会",
+      "sentences": 3,
+      "source_qids": [
+        "H05",
+        "H11"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-07-08-周会.md",
+      "filename": "c02-2026-07-08-周会.md",
+      "bytes": 303,
+      "sha256": "1d609dc37971dcfb0ec9ec6ae96f9df86ff5ed0b0c72473e6c6ae224923986ac",
+      "date": "2026-07-08",
+      "occasion": "周会",
+      "sentences": 3,
+      "source_qids": [
+        "H06"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-07-17-周会.md",
+      "filename": "c02-2026-07-17-周会.md",
+      "bytes": 449,
+      "sha256": "791d2290bdc43bbcb4aee6b73e1a52116780288fd99c3cb92a4d448f7989204b",
+      "date": "2026-07-17",
+      "occasion": "周会",
+      "sentences": 3,
+      "source_qids": [
+        "H05"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-07-24-清风调度群.md",
+      "filename": "c02-2026-07-24-清风调度群.md",
+      "bytes": 363,
+      "sha256": "3674d21d2c657905ef734cb39835d0a07107adbaf3124c12daf034e320106b0c",
+      "date": "2026-07-24",
+      "occasion": "清风调度群",
+      "sentences": 3,
+      "source_qids": [
+        "H06"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-07-29-周会.md",
+      "filename": "c02-2026-07-29-周会.md",
+      "bytes": 315,
+      "sha256": "9d83d8bb2d439466ba24bf23da491d6316772a77c1683888ae9289c03a8369c3",
+      "date": "2026-07-29",
+      "occasion": "周会",
+      "sentences": 3,
+      "source_qids": [
+        "H07",
+        "H14"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-08-04-需求评审会.md",
+      "filename": "c02-2026-08-04-需求评审会.md",
+      "bytes": 326,
+      "sha256": "8aef30aa6af12cafb609bdf7f688a6f0ca82b1b54673deae9bfc4cca3d3c2377",
+      "date": "2026-08-04",
+      "occasion": "需求评审会",
+      "sentences": 3,
+      "source_qids": [
+        "H08"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-08-11-周会.md",
+      "filename": "c02-2026-08-11-周会.md",
+      "bytes": 422,
+      "sha256": "d6e8800e660fa5bbfce6d29ed2edac1ad729ee6827b7b791f32130b35b587de1",
+      "date": "2026-08-11",
+      "occasion": "周会",
+      "sentences": 3,
+      "source_qids": [
+        "H09",
+        "H18"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-08-14-架构评审会.md",
+      "filename": "c02-2026-08-14-架构评审会.md",
+      "bytes": 446,
+      "sha256": "4f6a3576bedbee4fe0f54e0ccc4d9cd6ef8c9eb6def70ff3970300059443a903",
+      "date": "2026-08-14",
+      "occasion": "架构评审会",
+      "sentences": 3,
+      "source_qids": [
+        "H06"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-08-19-应急复盘群.md",
+      "filename": "c02-2026-08-19-应急复盘群.md",
+      "bytes": 460,
+      "sha256": "f71c73573cbfd2c3858f3b89ad4a02796c64e288f26be7b9d9b129d825c4bf67",
+      "date": "2026-08-19",
+      "occasion": "应急复盘群",
+      "sentences": 3,
+      "source_qids": [
+        "H07"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-08-21-周会.md",
+      "filename": "c02-2026-08-21-周会.md",
+      "bytes": 390,
+      "sha256": "9ea91b417e29ecf30decbb34a7e670a68573078bbbb7e11278ebe6e1f834c5ca",
+      "date": "2026-08-21",
+      "occasion": "周会",
+      "sentences": 3,
+      "source_qids": [
+        "H08"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-08-26-周会.md",
+      "filename": "c02-2026-08-26-周会.md",
+      "bytes": 256,
+      "sha256": "0d8bbad8a6d7c96524c87603f1bf32fc832b95b6e3bb3539c7f819fbb9b97e8e",
+      "date": "2026-08-26",
+      "occasion": "周会",
+      "sentences": 2,
+      "source_qids": [
+        "H10"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-09-02-清风调度群.md",
+      "filename": "c02-2026-09-02-清风调度群.md",
+      "bytes": 516,
+      "sha256": "0dd088176af53b13c751d51eb5b176538bcea85efbfefa00411d64a5f5ac9702",
+      "date": "2026-09-02",
+      "occasion": "清风调度群",
+      "sentences": 3,
+      "source_qids": [
+        "H09",
+        "H11"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-09-04-架构评审会.md",
+      "filename": "c02-2026-09-04-架构评审会.md",
+      "bytes": 571,
+      "sha256": "10d6c6f5160c66139bed96c5abb84663e229f371f6e0fb4f6ee5a5780aed7e71",
+      "date": "2026-09-04",
+      "occasion": "架构评审会",
+      "sentences": 3,
+      "source_qids": [
+        "H08",
+        "H12"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-09-10-清风调度群.md",
+      "filename": "c02-2026-09-10-清风调度群.md",
+      "bytes": 242,
+      "sha256": "8118f7fa4602bc7b649e148b7f50fa1581ca0f0404db7105fe02aad181059168",
+      "date": "2026-09-10",
+      "occasion": "清风调度群",
+      "sentences": 2,
+      "source_qids": [
+        "H15"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-09-11-变更对齐会.md",
+      "filename": "c02-2026-09-11-变更对齐会.md",
+      "bytes": 508,
+      "sha256": "435e9e5be83e2005fcf0ca6f50b772f4ce29426c7a98b41b1bdf276155bf5392",
+      "date": "2026-09-11",
+      "occasion": "变更对齐会",
+      "sentences": 3,
+      "source_qids": [
+        "H10",
+        "H13"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-09-12-清风调度群.md",
+      "filename": "c02-2026-09-12-清风调度群.md",
+      "bytes": 570,
+      "sha256": "e601c50fc7fa74d6c603cd1170868b0f9dedd4a11116b9bdd41ac3c2f9167faa",
+      "date": "2026-09-12",
+      "occasion": "清风调度群",
+      "sentences": 4,
+      "source_qids": [
+        "H15",
+        "H19"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-09-25-周会.md",
+      "filename": "c02-2026-09-25-周会.md",
+      "bytes": 559,
+      "sha256": "036881ab1d60a4df630e3142a8b5e50796080e87df1eae71907df51d4ed1fb3d",
+      "date": "2026-09-25",
+      "occasion": "周会",
+      "sentences": 3,
+      "source_qids": [
+        "H10",
+        "H14"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-09-28-清风调度群-早.md",
+      "filename": "c02-2026-09-28-清风调度群-早.md",
+      "bytes": 412,
+      "sha256": "33ffa3067d53391f20b0f952be4b36718c353d80131746b61fa30ba04e1568db",
+      "date": "2026-09-28",
+      "occasion": "清风调度群-早",
+      "sentences": 3,
+      "source_qids": [
+        "H16",
+        "H17"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-09-28-清风调度群-晚.md",
+      "filename": "c02-2026-09-28-清风调度群-晚.md",
+      "bytes": 465,
+      "sha256": "87e54a71f4a07beab2674b26e4d55b856651a61ab602263907998623a7792efb",
+      "date": "2026-09-28",
+      "occasion": "清风调度群-晚",
+      "sentences": 3,
+      "source_qids": [
+        "H17",
+        "H20"
+      ]
+    },
+    {
+      "path": "corpus/c02-2026-10-12-清风调度群.md",
+      "filename": "c02-2026-10-12-清风调度群.md",
+      "bytes": 593,
+      "sha256": "2468ad98022f1dbe17c21c706e3348cf4c0af75df93de96101e156c889870979",
+      "date": "2026-10-12",
+      "occasion": "清风调度群",
+      "sentences": 3,
+      "source_qids": [
+        "H18",
+        "H21"
+      ]
+    }
+  ],
+  "qid_to_corpus_files": {
+    "H01": [
+      "corpus/c02-2026-06-02-架构评审会.md"
+    ],
+    "H02": [
+      "corpus/c02-2026-06-09-周会.md"
+    ],
+    "H03": [
+      "corpus/c02-2026-06-16-需求评审会.md"
+    ],
+    "H04": [
+      "corpus/c02-2026-06-23-周会.md"
+    ],
+    "H05": [
+      "corpus/c02-2026-07-03-架构评审会.md",
+      "corpus/c02-2026-07-17-周会.md"
+    ],
+    "H06": [
+      "corpus/c02-2026-07-08-周会.md",
+      "corpus/c02-2026-07-24-清风调度群.md",
+      "corpus/c02-2026-08-14-架构评审会.md"
+    ],
+    "H07": [
+      "corpus/c02-2026-07-29-周会.md",
+      "corpus/c02-2026-08-19-应急复盘群.md"
+    ],
+    "H08": [
+      "corpus/c02-2026-08-04-需求评审会.md",
+      "corpus/c02-2026-08-21-周会.md",
+      "corpus/c02-2026-09-04-架构评审会.md"
+    ],
+    "H09": [
+      "corpus/c02-2026-08-11-周会.md",
+      "corpus/c02-2026-09-02-清风调度群.md"
+    ],
+    "H10": [
+      "corpus/c02-2026-08-26-周会.md",
+      "corpus/c02-2026-09-11-变更对齐会.md",
+      "corpus/c02-2026-09-25-周会.md"
+    ],
+    "H11": [
+      "corpus/c02-2026-07-03-架构评审会.md",
+      "corpus/c02-2026-09-02-清风调度群.md"
+    ],
+    "H12": [
+      "corpus/c02-2026-06-09-周会.md",
+      "corpus/c02-2026-09-04-架构评审会.md"
+    ],
+    "H13": [
+      "corpus/c02-2026-06-16-需求评审会.md",
+      "corpus/c02-2026-09-11-变更对齐会.md"
+    ],
+    "H14": [
+      "corpus/c02-2026-07-29-周会.md",
+      "corpus/c02-2026-09-25-周会.md"
+    ],
+    "H15": [
+      "corpus/c02-2026-09-10-清风调度群.md",
+      "corpus/c02-2026-09-12-清风调度群.md"
+    ],
+    "H16": [
+      "corpus/c02-2026-09-28-清风调度群-早.md"
+    ],
+    "H17": [
+      "corpus/c02-2026-09-28-清风调度群-早.md",
+      "corpus/c02-2026-09-28-清风调度群-晚.md"
+    ],
+    "H18": [
+      "corpus/c02-2026-08-11-周会.md",
+      "corpus/c02-2026-10-12-清风调度群.md"
+    ],
+    "H19": [
+      "corpus/c02-2026-09-12-清风调度群.md"
+    ],
+    "H20": [
+      "corpus/c02-2026-09-28-清风调度群-晚.md"
+    ],
+    "H21": [
+      "corpus/c02-2026-10-12-清风调度群.md"
+    ],
+    "H22": [],
+    "H23": [],
+    "H24": []
+  }
+}

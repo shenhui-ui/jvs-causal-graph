@@ -11,7 +11,7 @@ from mcp.server.mcpserver import MCPServer
 from jvs.application.engine import CausalEngine
 from jvs.config import JVSSettings
 from jvs.domain.models import CausalEdge, Event, TraversalConfig
-from jvs.domain.ports import LLMClientPort
+from jvs.domain.ports import CorpusChunkProvider, LLMClientPort
 
 
 def create_mcp_server(
@@ -20,9 +20,10 @@ def create_mcp_server(
     settings: JVSSettings | None = None,
     read_only: bool = False,
     llm_client: LLMClientPort | None = None,
+    corpus_index: CorpusChunkProvider | None = None,
 ) -> MCPServer:
     """Create a configured JVS MCPServer exposing causal tools and graph summary resource."""
-    cfg = settings or JVSSettings(db_path=Path(db_path))
+    cfg = settings if settings is not None else JVSSettings(db_path=Path(db_path))
     target_db = Path(db_path)
 
     server = MCPServer(
@@ -41,6 +42,7 @@ def create_mcp_server(
             settings=cfg,
             read_only=ro,
             llm_client=llm_client,
+            corpus_index=corpus_index,
         )
 
     @server.tool()
@@ -58,6 +60,7 @@ def create_mcp_server(
                         "fts_rank": hit.fts_rank,
                         "vec_rank": hit.vec_rank,
                         "lexical_rank": hit.lexical_rank,
+                        "chunk_rank": hit.chunk_rank,
                         "date_distance_days": hit.date_distance_days,
                     }
                     for hit in hits
@@ -96,10 +99,65 @@ def create_mcp_server(
             return engine.timeline(subject=subject, from_ts=from_ts, to_ts=to_ts).model_dump()
 
     @server.tool()
-    def causal_ask(question: str, use_llm: bool = False) -> dict[str, Any]:
+    def causal_ask(
+        question: str,
+        use_llm: bool = False,
+        agentic: bool = False,
+        max_steps: int = 3,
+    ) -> dict[str, Any]:
         """Answer a causal question grounded in retrieved anchors, chains, and citations."""
         with _open_engine(writable=False) as engine:
-            return engine.ask(question, use_llm=use_llm).model_dump()
+            return engine.ask(
+                question,
+                use_llm=use_llm,
+                agentic=agentic,
+                max_steps=max_steps,
+            ).model_dump()
+
+    @server.tool()
+    def causal_ingest_incremental(
+        subject: str,
+        action: str,
+        object_name: str,
+        event_id: str = "",
+        ts: str = "unknown",
+        event_type: str = "change",
+        before: str | None = None,
+        after: str | None = None,
+        reason: str | None = None,
+        confidence: float = 0.85,
+        corpus: str | None = None,
+        allow_rule_strong: bool = False,
+        auto_link: bool = True,
+    ) -> dict[str, Any]:
+        """Incrementally merge a temporal event with dedup, conflict detection, and gated edges.
+
+        Defaults to `allow_rule_strong=False` (conservative safety gate) so a single external
+        agent turn cannot unilaterally mark a rule-inferred edge as strong without confirmation.
+        """
+        if read_only:
+            return {"ok": False, "error": "Server is configured in read-only mode"}
+        with _open_engine(writable=True) as engine:
+            engine.init()
+            ev = Event(
+                id=event_id,
+                ts=ts,
+                type=event_type,
+                subject=subject,
+                action=action,
+                object=object_name,
+                before=before,
+                after=after,
+                reason=reason,
+                confidence=confidence,
+                corpus=corpus,
+            )
+            res = engine.ingest_incremental(
+                [ev],
+                allow_rule_strong=allow_rule_strong,
+                auto_link=auto_link,
+            )
+            return {"ok": True, "result": res.model_dump()}
 
     @server.tool()
     def causal_ingest_event(

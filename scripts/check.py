@@ -54,6 +54,28 @@ def _check_src_decoupling() -> bool:
     return True
 
 
+_BINARY_OR_DB_SUFFIXES = frozenset(
+    (
+        ".db",
+        ".db-journal",
+        ".db-shm",
+        ".db-wal",
+        ".sqlite",
+        ".sqlite3",
+        ".pyc",
+        ".pyo",
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".zip",
+        ".gz",
+        ".whl",
+    )
+)
+_SKIP_SCAN_DIRS = frozenset(("__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache"))
+
+
 def _check_secrets() -> bool:
     targets = [
         *(ROOT / "src").rglob("*.py"),
@@ -68,9 +90,17 @@ def _check_secrets() -> bool:
         ROOT / "pyproject.toml",
         ROOT / ".env.example",
     ]
+    benchmarks_dir = ROOT / "benchmarks"
+    if benchmarks_dir.is_dir():
+        targets.extend(benchmarks_dir.rglob("*"))
+
     hits: list[str] = []
     for path in targets:
         if not path.is_file():
+            continue
+        if any(part in _SKIP_SCAN_DIRS for part in path.relative_to(ROOT).parts):
+            continue
+        if path.suffix.lower() in _BINARY_OR_DB_SUFFIXES:
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
         for name, rx in SECRET_REGEXES:
@@ -136,6 +166,10 @@ def main() -> int:
     ruff_targets = ["src", "tests", "scripts/check.py"]
     if (ROOT / "scripts" / "export_public_v2.py").is_file():
         ruff_targets.append("scripts/export_public_v2.py")
+    if (ROOT / "scripts" / "verify_repo_integrity.py").is_file():
+        ruff_targets.append("scripts/verify_repo_integrity.py")
+    if (ROOT / "benchmarks").is_dir():
+        ruff_targets.append("benchmarks")
     ok &= _run(
         [
             sys.executable,

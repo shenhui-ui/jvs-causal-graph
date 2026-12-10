@@ -18,7 +18,15 @@ from jvs.application.qa import (
     render_qa_prompt,
 )
 from jvs.config import JVSSettings
-from jvs.domain.models import Event, Question, TraversedEdge
+from jvs.domain.models import (
+    Event,
+    Question,
+    QuestionIntent,
+    SourceChunk,
+    StateResolution,
+    StateStatus,
+    TraversedEdge,
+)
 from jvs.infrastructure.privacy.gate import PrivacyGate
 from jvs.infrastructure.retrieval.hybrid import HybridRetriever
 from jvs.infrastructure.storage.sqlite_store import SQLiteGraphStore
@@ -59,6 +67,89 @@ def test_render_qa_prompt_includes_pending_and_origin_guidance():
     assert "[E2]" in prompt
     assert "pending/弱（低置信,仅线索）" in prompt
     assert "严格按以下三行格式输出" in prompt
+    assert "意图指令（因果更新）" in prompt
+
+
+def test_render_qa_prompt_state_summary_chunks_and_intent_modes():
+    e_old = Event(
+        id="E1",
+        ts="2026-08-20",
+        type="schedule",
+        subject="发版窗口",
+        action="定在",
+        object="时间",
+        after="周五凌晨2点",
+        source_hash="a" * 64,
+        corpus="技术群",
+    )
+    e_new = Event(
+        id="E2",
+        ts="2026-08-22",
+        type="change",
+        subject="发版窗口",
+        action="改为",
+        object="时间",
+        before="周五凌晨2点",
+        after="周六凌晨3点",
+        source_hash="b" * 64,
+        corpus="技术群",
+    )
+    resolutions = [
+        StateResolution(
+            event_id="E1",
+            status=StateStatus.SUPERSEDED,
+            effective_ts="2026-08-20",
+            superseded_by="E2",
+            basis="value_chain",
+        ),
+        StateResolution(
+            event_id="E2",
+            status=StateStatus.ACTIVE,
+            effective_ts="2026-08-22",
+            supersedes=["E1"],
+            basis="value_chain",
+            note="最新有效状态（覆盖 E1）",
+        ),
+    ]
+    chunk = SourceChunk(
+        chunk_id="bbbbbbbbbbbb:0",
+        source_hash="b" * 64,
+        chunk_index=0,
+        ts="2026-08-22",
+        corpus="技术群",
+        content="因周五流量高峰，发版窗口改为周六凌晨3点。",
+    )
+    prompt = render_qa_prompt(
+        Question(qid="Q10", question="发版窗口最终定在什么时候？", type="证据定位"),
+        e_old,
+        [],
+        {"E1": e_old, "E2": e_new},
+        source_chunks=[chunk],
+        state_resolutions=resolutions,
+    )
+    # 非兼容模式下严禁读取 Question.type="证据定位" 触发证据定位模板
+    assert "本题为「证据定位」" not in prompt
+    assert "时序状态演化消歧摘要" in prompt
+    assert "[最新有效状态] [E2]" in prompt
+    assert "[已被覆盖旧状态 → E2] [E1]" in prompt
+    assert f"[chunk: 技术群#{'b' * 12} (2026-08-22)]" in prompt
+    assert "意图指令（时序状态）" in prompt
+
+    # 显式 v201_compat=True 时保留旧版兼容行为（无状态块/无切片/无新意图指令/保留旧证据定位兼容）
+    compat_prompt = render_qa_prompt(
+        Question(qid="Q10", question="发版窗口最终定在什么时候？", type="证据定位"),
+        e_old,
+        [],
+        {"E1": e_old, "E2": e_new},
+        source_chunks=[chunk],
+        state_resolutions=resolutions,
+        question_intent=QuestionIntent.TEMPORAL_STATE,
+        settings=JVSSettings(v201_compat=True),
+    )
+    assert "本题为「证据定位」" in compat_prompt
+    assert "时序状态演化消歧摘要" not in compat_prompt
+    assert "原文证据切片" not in compat_prompt
+    assert "意图指令" not in compat_prompt
 
 
 def test_qa_batch_preflight_blocks_and_resume_identity(

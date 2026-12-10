@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from jvs.application.agentic_qa import AgenticCausalLoop
 from jvs.application.extraction import (
     extract_events_from_text,
     generate_candidate_pairs,
     judge_candidate_edges,
+    sha256_hex,
 )
+from jvs.application.memory_merger import IncrementalMemoryService
 from jvs.application.qa import QAService
 from jvs.config import JVSSettings
 from jvs.domain.models import (
@@ -18,17 +22,20 @@ from jvs.domain.models import (
     CausalEdge,
     DegradationAssessment,
     Event,
+    EvidenceDoc,
+    IncrementalMergeResult,
     PreparedQA,
     QAAnswer,
     Question,
     RetrievalHit,
     RunMeta,
+    SourceChunk,
     TimelineResult,
     TraversalConfig,
     TraversalResult,
 )
-from jvs.domain.ports import EmbeddingPort, LLMClientPort
-from jvs.domain.rules import assess_degradation, load_fallback_policy
+from jvs.domain.ports import CorpusChunkProvider, EmbeddingPort, LLMClientPort
+from jvs.domain.rules import assess_degradation, chunk_source_text, load_fallback_policy
 from jvs.domain.traversal import (
     graph_analytics,
     shortest_causal_path,
@@ -52,11 +59,13 @@ class CausalEngine:
         llm_client: LLMClientPort | None = None,
         embedding_client: EmbeddingPort | None = None,
         privacy_gate: PrivacyGate | None = None,
+        corpus_index: CorpusChunkProvider | None = None,
     ) -> None:
         self.settings = settings or JVSSettings()
         self.db_path = Path(db_path) if db_path is not None else self.settings.db_path
         self.read_only = read_only
         self.store = SQLiteGraphStore(self.db_path, read_only=read_only)
+        self.corpus_index = corpus_index
 
         self.privacy_gate = privacy_gate or PrivacyGate(
             names_path=self.settings.resolve_privacy_names_path(),
@@ -101,7 +110,12 @@ class CausalEngine:
         return self._emb_cached
 
     def _retriever(self) -> HybridRetriever:
-        return HybridRetriever(self.store, embedding_client=self.get_embedding_client())
+        return HybridRetriever(
+            self.store,
+            embedding_client=self.get_embedding_client(),
+            settings=self.settings,
+            corpus_provider=self.corpus_index,
+        )
 
     def _qa_service(self, *, need_llm: bool) -> QAService:
         llm = self.get_llm() if need_llm else self._llm_override
@@ -146,30 +160,120 @@ class CausalEngine:
             apply_gate=apply_gate,
         )
 
+    def _memory_merger(self, *, need_llm: bool = False) -> IncrementalMemoryService:
+        llm = self.get_llm() if need_llm else self._llm_override
+        return IncrementalMemoryService(
+            self.store,
+            settings=self.settings,
+            llm=llm,
+            embedding_client=self.get_embedding_client(),
+        )
+
+    def ingest_incremental(
+        self,
+        events: Sequence[Event],
+        *,
+        allow_rule_strong: bool = False,
+        auto_link: bool = True,
+        embed: bool = False,
+        evidence_doc: EvidenceDoc | None = None,
+        chunks: Sequence[SourceChunk] = (),
+        max_candidates_per_event: int = 30,
+    ) -> IncrementalMergeResult:
+        """增量合并结构化事件：O(M×K) 索引去重、reason 无损补全、冲突检测与受控挂边。"""
+        return self._memory_merger(need_llm=False).merge_events(
+            events,
+            allow_rule_strong=allow_rule_strong,
+            auto_link=auto_link,
+            embed=embed,
+            evidence_doc=evidence_doc,
+            chunks=chunks,
+            max_candidates_per_event=max_candidates_per_event,
+        )
+
+    def ingest_text_incremental(
+        self,
+        text: str,
+        *,
+        corpus: str | None = None,
+        path: str | None = None,
+        allow_rule_strong: bool = False,
+        auto_link: bool = True,
+        embed: bool = False,
+        max_candidates_per_event: int = 30,
+    ) -> IncrementalMergeResult:
+        """从文本抽取事件并双轨落库原文切片，再执行 O(M×K) 增量去重与演化边挂载。"""
+        return self._memory_merger(need_llm=True).merge_text(
+            text,
+            corpus=corpus,
+            path=path,
+            allow_rule_strong=allow_rule_strong,
+            auto_link=auto_link,
+            embed=embed,
+            max_candidates_per_event=max_candidates_per_event,
+        )
+
     def ingest_text(
         self,
         text: str,
         *,
         corpus: str | None = None,
+        path: str | None = None,
         judge_edges: bool = True,
         window_days: int = 7,
         max_candidates: int = 600,
     ) -> dict[str, Any]:
-        """Full ingestion pipeline: extract events -> candidate pairs -> judge edges -> persist."""
+        """全链路入库：事件抽取 -> 原文文档与切片/FTS 双轨原子入库 -> 候选配对与判边。"""
         self.store.init_db()
         llm = self.get_llm()
         assets = self.settings.resolve_assets_dir()
-        existing = self.store.list_events()
-        start_idx = len(existing) + 1
+        start_idx = self.store.event_count() + 1
 
+        digest = sha256_hex(text) if text.strip() else ""
         events = extract_events_from_text(
             text,
             llm,
             prompt_path=assets / "prompts" / "event_extract_v2.md",
             corpus=corpus,
+            source_hash=digest or None,
             start_index=start_idx,
         )
-        ev_stats = self.ingest_events(events, embed=self.get_embedding_client() is not None)
+
+        ev_doc: EvidenceDoc | None = None
+        chunks = []
+        if text.strip():
+            now_iso = datetime.now(UTC).astimezone().isoformat(timespec="seconds")
+            ev_doc = EvidenceDoc(
+                hash=digest,
+                path=path,
+                content=text,
+                ingested_at=now_iso,
+            )
+            chunks = chunk_source_text(
+                text,
+                source_hash=digest,
+                corpus=corpus,
+                path=path,
+                max_chunk_chars=self.settings.chunk_max_chars,
+            )
+
+        dual_res = self.store.ingest_events_and_source(
+            events,
+            evidence_doc=ev_doc,
+            chunks=chunks,
+        )
+        ev_stats = dual_res["event_stats"]
+        chunks_inserted = int(dual_res["chunk_stats"]["inserted"])
+        docs_inserted = int(dual_res["evidence_docs_inserted"])
+
+        if events:
+            emb = self.get_embedding_client()
+            if emb is not None:
+                texts = [ev.search_text() for ev in events]
+                vectors = emb.embed(texts)
+                self.store.upsert_embeddings(
+                    [(ev.id, vec) for ev, vec in zip(events, vectors, strict=True)]
+                )
 
         candidates: list[CandidatePair] = []
         edges: list[CausalEdge] = []
@@ -196,8 +300,11 @@ class CausalEngine:
                     edge_stats = self.ingest_edges(edges, apply_gate=True)
 
         return {
+            "source_hash": digest,
             "extracted_events": len(events),
             "event_stats": ev_stats,
+            "evidence_docs_inserted": docs_inserted,
+            "chunks_inserted": chunks_inserted,
             "candidate_pairs": len(candidates),
             "judged_edges": len(edges),
             "edge_stats": edge_stats,
@@ -271,8 +378,20 @@ class CausalEngine:
     def prepare_qa(self, question: Question | str) -> PreparedQA:
         return self._qa_service(need_llm=False).prepare(question)
 
-    def ask(self, question: Question | str, *, use_llm: bool = True) -> QAAnswer:
-        return self._qa_service(need_llm=use_llm).ask(question, use_llm=use_llm)
+    def ask(
+        self,
+        question: Question | str,
+        *,
+        use_llm: bool = True,
+        agentic: bool = False,
+        max_steps: int = 3,
+    ) -> QAAnswer:
+        qa_svc = self._qa_service(need_llm=use_llm)
+        if agentic:
+            return AgenticCausalLoop(qa_svc, max_steps=max_steps).ask(
+                question, use_llm=use_llm
+            )
+        return qa_svc.ask(question, use_llm=use_llm)
 
     def run_qa_batch(
         self,
@@ -280,6 +399,8 @@ class CausalEngine:
         out_dir: Path,
         *,
         use_llm: bool = True,
+        agentic: bool = False,
+        max_steps: int = 3,
         allow_blocked: bool = False,
         discard_incompatible: bool = False,
         dry_run: bool = False,
@@ -288,6 +409,8 @@ class CausalEngine:
             questions_path,
             out_dir,
             use_llm=use_llm,
+            agentic=agentic,
+            max_steps=max_steps,
             allow_blocked=allow_blocked,
             discard_incompatible=discard_incompatible,
             dry_run=dry_run,
@@ -312,4 +435,10 @@ class CausalEngine:
         return self.store.stats()
 
     def rebuild_index(self) -> int:
-        return self.store.rebuild_fts_index()
+        count = self.store.rebuild_fts_index()
+        if self.store.source_chunk_count() > 0:
+            self.store.rebuild_chunk_fts_index()
+        return count
+
+    def rebuild_chunk_index(self) -> int:
+        return self.store.rebuild_chunk_fts_index()

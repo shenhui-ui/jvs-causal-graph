@@ -1,0 +1,388 @@
+{
+  "schema_version": "jvs-benchmark-report/1",
+  "jvs_version": "2.1.0",
+  "generated_at": "2026-12-10T20:25:57+08:00",
+  "overall_status": "PASS",
+  "environment": {
+    "python": "3.14.8",
+    "os": "Windows 11",
+    "machine": "AMD64"
+  },
+  "status_matrix": {
+    "stage1e_c01_ablation": {
+      "status": "PASS",
+      "detail": "40 题 10 臂正反双方向消融（benchmarks/results/stage1e_c01_ablation.md）"
+    },
+    "stage1e_c02_holdout_unsealed": {
+      "status": "PASS",
+      "detail": "24 题五维原子化一次性解封验收（benchmarks/results/stage1e_c02_holdout_unsealed.md）"
+    },
+    "stage1e_online_twoarm_llm": {
+      "status": "NOT_RUN",
+      "detail": "未配置 .env 在线凭证，严格标记 NOT_RUN，未宣称在线已验收"
+    },
+    "stage3_token_savings": {
+      "status": "PASS",
+      "detail": "500 会话规模 Prompt Token 节省 96.48%（同步披露 C01 小语料 Overhead）"
+    },
+    "stage3_10k_hybrid_rrf_latency": {
+      "status": "PASS",
+      "detail": "P95=29.866 ms (门槛 < 50.0 ms), list_events=0"
+    },
+    "stage3_10k_bfs_3hop_latency": {
+      "status": "PASS",
+      "detail": "P95=0.217 ms (门槛 < 10.0 ms)"
+    },
+    "stage3_sqlite_vec_knn": {
+      "status": "PASS",
+      "detail": "sqlite-vec 扩展已加载并完成 64 维 KNN 实测"
+    },
+    "stage3_privacy_gate_adversarial": {
+      "status": "PASS",
+      "detail": "Recall=100.00% (31/31), FPR=0.00% (0/30), P95=78.00 μs"
+    }
+  },
+  "stage1e_summary": {
+    "c01_status": "PASS",
+    "c02_status": "PASS",
+    "online_twoarm_llm": "NOT_RUN",
+    "c01": {
+      "n_paired": 40,
+      "rule_all_base": 0.2,
+      "rule_all_full": 0.5,
+      "rule_all_delta_pp": 30.0,
+      "rule_all_p": 0.000488
+    },
+    "c02": {
+      "cause_n": 12,
+      "cause_base": 0.1667,
+      "cause_full": 0.75,
+      "cause_delta_pp": 58.33,
+      "cause_p": 0.015625,
+      "state_n": 21,
+      "state_base": 0.3333,
+      "state_full": 0.8571,
+      "state_delta_pp": 52.38,
+      "state_p": 0.003418,
+      "evid_n": 21,
+      "evid_base": 0.4762,
+      "evid_full": 0.8571,
+      "evid_delta_pp": 38.1,
+      "evid_p": 0.021484
+    }
+  },
+  "token_savings": {
+    "benchmark": "token_savings",
+    "status": "PASS",
+    "token_estimator": "deterministic_cjk_ascii",
+    "tiktoken_available": false,
+    "c01_small_corpus": {
+      "status": "PASS",
+      "dataset": "benchmarks/data/c01",
+      "sessions": 24,
+      "corpus_bytes": 6398,
+      "questions": 40,
+      "token_estimator": "deterministic_cjk_ascii",
+      "avg_long_context_tokens": 1593.3,
+      "avg_jvs_full_tokens": 960.8,
+      "avg_jvs_graph_only_tokens": 517.7,
+      "savings_full_pct": 39.7,
+      "savings_graph_only_pct": 67.51,
+      "note": "C01 语料仅 6.4 KB（24 篇短对话），图谱+切片提示词存在固定结构开销，如实披露小语料 Overhead，长周期节省效果见多会话规模曲线。"
+    },
+    "long_horizon_curve": [
+      {
+        "sessions": 50,
+        "events": 150,
+        "corpus_bytes": 45758,
+        "queries": 15,
+        "avg_long_context_tokens": 10504.1,
+        "avg_jvs_full_tokens": 1921.1,
+        "avg_jvs_graph_only_tokens": 1240.9,
+        "savings_full_pct": 81.71,
+        "savings_graph_only_pct": 88.19
+      },
+      {
+        "sessions": 200,
+        "events": 600,
+        "corpus_bytes": 183548,
+        "queries": 15,
+        "avg_long_context_tokens": 42068.1,
+        "avg_jvs_full_tokens": 3955.9,
+        "avg_jvs_graph_only_tokens": 2737.9,
+        "savings_full_pct": 90.6,
+        "savings_graph_only_pct": 93.49
+      },
+      {
+        "sessions": 500,
+        "events": 1500,
+        "corpus_bytes": 459668,
+        "queries": 15,
+        "avg_long_context_tokens": 105331.1,
+        "avg_jvs_full_tokens": 3708.0,
+        "avg_jvs_graph_only_tokens": 3020.4,
+        "savings_full_pct": 96.48,
+        "savings_graph_only_pct": 97.13
+      }
+    ],
+    "parameter_sensitivity": [
+      {
+        "sessions": 200,
+        "chunk_top_k": 0,
+        "chunk_max_chars": 480,
+        "avg_jvs_tokens": 2737.9,
+        "savings_pct": 93.49
+      },
+      {
+        "sessions": 200,
+        "chunk_top_k": 2,
+        "chunk_max_chars": 300,
+        "avg_jvs_tokens": 3674.7,
+        "savings_pct": 91.26
+      },
+      {
+        "sessions": 200,
+        "chunk_top_k": 3,
+        "chunk_max_chars": 480,
+        "avg_jvs_tokens": 3955.9,
+        "savings_pct": 90.6
+      },
+      {
+        "sessions": 200,
+        "chunk_top_k": 5,
+        "chunk_max_chars": 480,
+        "avg_jvs_tokens": 4402.9,
+        "savings_pct": 89.53
+      },
+      {
+        "sessions": 200,
+        "chunk_top_k": 3,
+        "chunk_max_chars": 800,
+        "avg_jvs_tokens": 3955.9,
+        "savings_pct": 90.6
+      }
+    ]
+  },
+  "scale_latency": {
+    "benchmark": "scale_latency",
+    "status": "PASS",
+    "vector_subtest_status": "PASS",
+    "hard_thresholds_10k": {
+      "hybrid_rrf_p95_ms_lt": 50.0,
+      "two_state_bfs_3hop_p95_ms_lt": 10.0,
+      "list_events_calls_eq": 0
+    },
+    "scales": {
+      "1000_events": {
+        "events": 1000,
+        "edges": 1000,
+        "db_size_mb": 1.56,
+        "build_seconds": 0.204,
+        "vec_extension_loaded": true,
+        "list_events_calls_during_rrf": 0,
+        "fts5_trigram": {
+          "status": "PASS",
+          "samples": 200,
+          "mean_ms": 0.648,
+          "p50_ms": 0.652,
+          "p95_ms": 0.706,
+          "p99_ms": 0.775,
+          "max_ms": 0.824,
+          "qps": 1543.8
+        },
+        "sqlite_vec_knn": {
+          "status": "PASS",
+          "dimensions": 64,
+          "samples": 200,
+          "mean_ms": 1.335,
+          "p50_ms": 1.313,
+          "p95_ms": 1.416,
+          "p99_ms": 1.686,
+          "max_ms": 1.763,
+          "qps": 749.0
+        },
+        "hybrid_rrf": {
+          "status": "PASS",
+          "hard_limit_p95_ms": null,
+          "samples": 200,
+          "mean_ms": 6.028,
+          "p50_ms": 5.823,
+          "p95_ms": 7.569,
+          "p99_ms": 7.792,
+          "max_ms": 8.227,
+          "qps": 165.9
+        },
+        "two_state_bfs_3hop": {
+          "status": "PASS",
+          "hard_limit_p95_ms": null,
+          "samples": 200,
+          "mean_ms": 0.268,
+          "p50_ms": 0.261,
+          "p95_ms": 0.301,
+          "p99_ms": 0.355,
+          "max_ms": 0.376,
+          "qps": 3729.8
+        }
+      },
+      "10000_events": {
+        "events": 10000,
+        "edges": 10000,
+        "db_size_mb": 14.0,
+        "build_seconds": 1.603,
+        "vec_extension_loaded": true,
+        "list_events_calls_during_rrf": 0,
+        "fts5_trigram": {
+          "status": "PASS",
+          "samples": 200,
+          "mean_ms": 2.582,
+          "p50_ms": 2.647,
+          "p95_ms": 2.934,
+          "p99_ms": 3.164,
+          "max_ms": 3.648,
+          "qps": 387.3
+        },
+        "sqlite_vec_knn": {
+          "status": "PASS",
+          "dimensions": 64,
+          "samples": 200,
+          "mean_ms": 8.869,
+          "p50_ms": 10.95,
+          "p95_ms": 11.319,
+          "p99_ms": 11.956,
+          "max_ms": 12.941,
+          "qps": 112.8
+        },
+        "hybrid_rrf": {
+          "status": "PASS",
+          "hard_limit_p95_ms": 50.0,
+          "samples": 200,
+          "mean_ms": 21.671,
+          "p50_ms": 18.651,
+          "p95_ms": 29.866,
+          "p99_ms": 33.263,
+          "max_ms": 34.525,
+          "qps": 46.1
+        },
+        "two_state_bfs_3hop": {
+          "status": "PASS",
+          "hard_limit_p95_ms": 10.0,
+          "samples": 200,
+          "mean_ms": 0.195,
+          "p50_ms": 0.19,
+          "p95_ms": 0.217,
+          "p99_ms": 0.225,
+          "max_ms": 0.368,
+          "qps": 5124.6
+        }
+      }
+    }
+  },
+  "privacy_gate": {
+    "benchmark": "privacy_gate",
+    "status": "PASS",
+    "fail_closed_missing_vocab_blocked": true,
+    "totals": {
+      "positives": 31,
+      "negatives": 30,
+      "tp": 31,
+      "fn": 0,
+      "fp": 0,
+      "tn": 30,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0,
+      "fpr_pct": 0.0
+    },
+    "by_category": {
+      "AIza": {
+        "total": 1,
+        "blocked": 1,
+        "recall_pct": 100.0
+      },
+      "AKIA": {
+        "total": 1,
+        "blocked": 1,
+        "recall_pct": 100.0
+      },
+      "api_key": {
+        "total": 1,
+        "blocked": 1,
+        "recall_pct": 100.0
+      },
+      "bearer": {
+        "total": 1,
+        "blocked": 1,
+        "recall_pct": 100.0
+      },
+      "cn_id_card": {
+        "total": 2,
+        "blocked": 2,
+        "recall_pct": 100.0
+      },
+      "cn_mobile": {
+        "total": 2,
+        "blocked": 2,
+        "recall_pct": 100.0
+      },
+      "credential": {
+        "total": 3,
+        "blocked": 3,
+        "recall_pct": 100.0
+      },
+      "email": {
+        "total": 2,
+        "blocked": 2,
+        "recall_pct": 100.0
+      },
+      "feishu_openid": {
+        "total": 2,
+        "blocked": 2,
+        "recall_pct": 100.0
+      },
+      "ghp": {
+        "total": 1,
+        "blocked": 1,
+        "recall_pct": 100.0
+      },
+      "name_alias": {
+        "total": 3,
+        "blocked": 3,
+        "recall_pct": 100.0
+      },
+      "name_casing": {
+        "total": 2,
+        "blocked": 2,
+        "recall_pct": 100.0
+      },
+      "name_exact": {
+        "total": 3,
+        "blocked": 3,
+        "recall_pct": 100.0
+      },
+      "name_nfkc_fullwidth": {
+        "total": 3,
+        "blocked": 3,
+        "recall_pct": 100.0
+      },
+      "private_key": {
+        "total": 2,
+        "blocked": 2,
+        "recall_pct": 100.0
+      },
+      "url": {
+        "total": 2,
+        "blocked": 2,
+        "recall_pct": 100.0
+      }
+    },
+    "missed_cases": [],
+    "false_positive_cases": [],
+    "scan_latency_us": {
+      "payload_chars": 449,
+      "samples": 500,
+      "mean_us": 75.17,
+      "p50_us": 74.5,
+      "p95_us": 78.0,
+      "p99_us": 99.7
+    }
+  }
+}

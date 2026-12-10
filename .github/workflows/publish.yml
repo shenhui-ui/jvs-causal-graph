@@ -1,6 +1,9 @@
 name: Publish to PyPI
 
 on:
+  push:
+    tags:
+      - "v*"
   release:
     types: [published]
   workflow_dispatch:
@@ -31,7 +34,7 @@ jobs:
           pip install -e ".[all]" build twine
 
       - name: Verify release tag matches package version
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
         run: python -c "import os, jvs; tag = os.environ['GITHUB_REF_NAME'].lstrip('v'); assert tag == jvs.__version__, f'{tag} != {jvs.__version__}'"
 
       - name: Run quality gate
@@ -45,3 +48,5 @@ jobs:
 
       - name: Publish distributions to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
